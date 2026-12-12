@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>A-Level & Vocab Flashcards (694 คำ)</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --success: #10b981;
+      --success-hover: #059669;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --bg: #f1f5f9;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 16px 28px;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 540px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    header h1 {
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    header p {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    select {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-size: 0.9rem;
+      color: var(--text);
+      outline: none;
+      font-weight: 500;
+      min-width: 0;
+    }
+
+    .btn-shuffle {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .btn-shuffle:active { transform: scale(0.96); }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .badge-review {
+      background: #fef3c7;
+      color: #b45309;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* Swipe & 3D Flip Scene */
+    .scene {
+      width: 100%;
+      height: 320px;
+      perspective: 1100px;
+      margin-bottom: 16px;
+      position: relative;
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    .swipe-wrapper {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      will-change: transform;
+    }
+
+    .swipe-wrapper.dragging {
+      transition: none;
+    }
+
+    .card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transition: transform 0.52s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+
+    .card.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--card-bg);
+      border-radius: 22px;
+      box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.09);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 46px 24px 38px;
+      text-align: center;
+      border: 1.5px solid #e2e8f0;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      background: #f8fafc;
+      border: 2px solid #c7d2fe;
+    }
+
+    .card-tag {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: #f1f5f9;
+      padding: 4px 10px;
+      border-radius: 8px;
+      max-width: 68%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-num {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .pos-pill {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #6366f1;
+      background: #eef2ff;
+      padding: 3px 10px;
+      border-radius: 99px;
+      margin-bottom: 10px;
+    }
+
+    .idiom-text {
+      font-size: 1.42rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.38;
+      word-break: break-word;
+    }
+
+    .meaning-box {
+      width: 100%;
+      background: #eef2ff;
+      border-radius: 16px;
+      padding: 18px 16px;
+      border: 1px solid #e0e7ff;
+    }
+
+    .meaning-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #6366f1;
+      margin-bottom: 6px;
+      letter-spacing: 0.4px;
+    }
+
+    .meaning-text {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.48;
+    }
+
+    .hint {
+      position: absolute;
+      bottom: 13px;
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
+
+    /* Swipe Stamps (รู้ / ทวนทีหลัง) */
+    .swipe-stamp {
+      position: absolute;
+      top: 52px;
+      padding: 6px 16px;
+      border-radius: 10px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 20;
+      border: 3px solid;
+      transition: opacity 0.08s linear;
+    }
+
+    .stamp-known {
+      left: 20px;
+      color: var(--success);
+      border-color: var(--success);
+      background: rgba(255, 255, 255, 0.92);
+      transform: rotate(-12deg);
+    }
+
+    .stamp-unknown {
+      right: 20px;
+      color: var(--danger);
+      border-color: var(--danger);
+      background: rgba(255, 255, 255, 0.92);
+      transform: rotate(12deg);
+    }
+
+    .swipe-guide {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      padding: 0 6px;
+    }
+
+    /* Action Buttons */
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .btn {
+      padding: 15px;
+      border: none;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      transition: transform 0.1s, background 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:active { transform: scale(0.96); }
+    .btn-unknown { background: var(--danger); }
+    .btn-unknown:hover { background: var(--danger-hover); }
+    .btn-known { background: var(--success); }
+    .btn-known:hover { background: var(--success-hover); }
+
+    /* Summary Screen */
+    .summary {
+      display: none;
+      background: var(--card-bg);
+      border-radius: 22px;
+      padding: 30px 22px;
+      text-align: center;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
+    }
+
+    .summary h2 {
+      font-size: 1.45rem;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .score-box {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin: 20px 0;
+    }
+
+    .score-item {
+      flex: 1;
+      padding: 14px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+
+    .score-num {
+      font-size: 1.85rem;
+      font-weight: 800;
+    }
+
+    .summary-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      width: 100%;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid #cbd5e1;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>A-Level & Vocab Flashcards</h1>
+    <p id="totalSubtitle">รวมทั้งหมด 0 คำ (ปัดขวา = รู้ / ปัดซ้าย = ทวน)</p>
+  </header>
+
+  <div class="controls">
+    <select id="categorySelect" onchange="changeCategory()">
+      <option value="all">ทั้งหมดทุกหมวด (694 คำ: หน้า 1–15 + ชุดเพิ่มเติม)</option>
+      <option value="page_1">หน้า 1 — แม่มิว ติวเข้ม A-Level (63 คำ)</option>
+      <option value="page_3">หน้า 3 — แม่มิว ติวเข้ม (28 คำ)</option>
+      <option value="page_4">หน้า 4 (25 คำ)</option>
+      <option value="page_5">หน้า 5 (21 คำ)</option>
+      <option value="page_6">หน้า 6 (37 คำ)</option>
+      <option value="page_7">หน้า 7 (14 คำ)</option>
+      <option value="page_8">หน้า 8 — Vocab เล่มขาว (110 คำ)</option>
+      <option value="page_9">หน้า 9 (102 คำ)</option>
+      <option value="page_10">หน้า 10 (98 คำ)</option>
+      <option value="page_11">หน้า 11 (45 คำ)</option>
+      <option value="page_12">หน้า 12 (34 คำ)</option>
+      <option value="page_13">หน้า 13 (29 คำ)</option>
+      <option value="page_14">หน้า 14 (28 คำ)</option>
+      <option value="page_15">หน้า 15 (6 คำ)</option>
+      <option value="extra_set">ชุดเพิ่มเติม (54 คำ)</option>
+    </select>
+    <button class="btn-shuffle" onclick="shuffleDeck()">🔀 สลับการ์ด</button>
+  </div>
+
+  <div id="studyArea">
+    <div class="status-bar">
+      <span id="counterText">การ์ดที่ 1 / 1</span>
+      <span id="modeBadge"></span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="scene" id="cardScene">
+      <div class="swipe-wrapper" id="swipeWrapper">
+        <div class="swipe-stamp stamp-known" id="stampKnown">✅ รู้แล้ว</div>
+        <div class="swipe-stamp stamp-unknown" id="stampUnknown">🔁 ทวนทีหลัง</div>
+
+        <div class="card" id="flashcard">
+          <div class="card-face card-front">
+            <span class="card-tag" id="cardCatFront">หน้า 1</span>
+            <span class="card-num" id="cardNumFront">ข้อ 1 (#1)</span>
+            <span class="pos-pill" id="posPill">n.</span>
+            <div class="idiom-text" id="idiomText">Loading...</div>
+            <div class="hint">👆 แตะเพื่อพลิกดูความหมาย</div>
+          </div>
+          <div class="card-face card-back">
+            <span class="card-tag" id="cardCatBack">ความหมายภาษาไทย</span>
+            <span class="card-num" id="cardNumBack">ข้อ 1 (#1)</span>
+            <div class="meaning-box">
+              <div class="meaning-label" id="meaningLabel">ความหมาย (n.)</div>
+              <div class="meaning-text" id="meaningText">...</div>
+            </div>
+            <div class="hint">👈 ปัดซ้าย: เก็บไว้ทวน | ปัดขวา: รู้ 👉</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="swipe-guide">
+      <span>⬅️ ปัดซ้าย (เก็บไว้ทวน)</span>
+      <span>ปัดขวา (รู้แล้ว) ➡️</span>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-unknown" onclick="triggerSwipe('left')">❌ เก็บไว้ทวน</button>
+      <button class="btn btn-known" onclick="triggerSwipe('right')">✅ รู้แล้ว</button>
+    </div>
+  </div>
+
+  <div class="summary" id="summaryArea">
+    <h2 id="summaryTitle">จบรอบนี้แล้ว! 🎉</h2>
+    <p id="summaryDesc" style="color: var(--muted);">สรุปผลการท่องจำของคุณ</p>
+    <div class="score-box">
+      <div class="score-item">
+        <div class="score-num" style="color: var(--success);" id="knownCount">0</div>
+        <div style="font-size: 0.88rem; color: var(--muted);">จำได้ (ปัดขวา)</div>
+      </div>
+      <div class="score-item">
+        <div class="score-num" style="color: var(--danger);" id="unknownCount">0</div>
+        <div style="font-size: 0.88rem; color: var(--muted);">เก็บไว้ทวน (ปัดซ้าย)</div>
+      </div>
+    </div>
+    <div class="summary-btns">
+      <button class="btn btn-primary" id="reviewBtn" onclick="startReview()">🔁 ทวนเฉพาะคำที่ปัดซ้าย</button>
+      <button class="btn btn-outline" onclick="changeCategory()">🔄 เริ่มใหม่ทั้งหมด</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const allCards = [
+    { id: 1, numInPage: 1, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Rehabilitation", pos: "n.", th: "การฟื้นฟูสมรรถภาพ, การบำบัดฟื้นฟู" },
+    { id: 2, numInPage: 2, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Therapy", pos: "n.", th: "การบำบัดรักษา" },
+    { id: 3, numInPage: 3, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Rehab", pos: "n./v.", th: "การฟื้นฟู, เข้ารับการบำบัด" },
+    { id: 4, numInPage: 4, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Repayment", pos: "n.", th: "การชำระเงินคืน, การคืนหนี้" },
+    { id: 5, numInPage: 5, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "There's nothing to lose", pos: "phrase / expression", th: "ไม่มีอะไรจะเสีย" },
+    { id: 6, numInPage: 6, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Here goes nothing", pos: "phrase / expression", th: "ลองดูสักตั้ง, เอาละลองดู" },
+    { id: 7, numInPage: 7, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Psychologist", pos: "n.", th: "นักจิตวิทยา" },
+    { id: 8, numInPage: 8, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Psychiatrist", pos: "n.", th: "จิตแพทย์" },
+    { id: 9, numInPage: 9, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Trip", pos: "v./n.", th: "สะดุด, สะดุดล้ม / การเดินทางระยะสั้น" },
+    { id: 10, numInPage: 10, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Carriage", pos: "n.", th: "รถม้า, ตู้โดยสารรถไฟ" },
+    { id: 11, numInPage: 11, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Organization", pos: "n.", th: "องค์กร, การจัดระเบียบ, การจัดงาน" },
+    { id: 12, numInPage: 12, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Manic episode", pos: "n.", th: "ช่วงที่มีอารมณ์คึกคักหรือพลังงานสูงผิดปกติ (อาการทางอารมณ์)" },
+    { id: 13, numInPage: 13, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Mourn", pos: "v.", th: "โศกเศร้า, ไว้อาลัย" },
+    { id: 14, numInPage: 14, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Moan", pos: "v./n.", th: "คราง, ร้องครวญคราง, บ่น" },
+    { id: 15, numInPage: 15, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Grief", pos: "n.", th: "ความโศกเศร้า" },
+    { id: 16, numInPage: 16, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Grieve", pos: "v.", th: "โศกเศร้า, เสียใจอย่างมาก" },
+    { id: 17, numInPage: 17, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Lament", pos: "n./v.", th: "ความโศกเศร้า, การคร่ำครวญ / คร่ำครวญ" },
+    { id: 18, numInPage: 18, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Dismiss", pos: "v.", th: "ปัดตก, ยกฟ้อง, ไล่ออก, ไม่สนใจ" },
+    { id: 19, numInPage: 19, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Infertile", pos: "adj.", th: "เป็นหมัน, ไม่สามารถมีบุตรได้, แห้งแล้ง (ดิน)" },
+    { id: 20, numInPage: 20, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Ethnicity", pos: "n.", th: "ชาติพันธุ์, กลุ่มชาติพันธุ์" },
+    { id: 21, numInPage: 21, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Aging", pos: "n./adj.", th: "การสูงวัย, การแก่ตัวลง" },
+    { id: 22, numInPage: 22, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Longevity", pos: "n.", th: "อายุยืน, การมีอายุยืนยาว" },
+    { id: 23, numInPage: 23, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "One step at a time", pos: "phrase / expression", th: "ค่อย ๆ ทำไปทีละขั้น" },
+    { id: 24, numInPage: 24, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Sandbox", pos: "n.", th: "กระบะทราย, พื้นที่ทดลองระบบ (ทางเทคโนโลยี)" },
+    { id: 25, numInPage: 25, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Precious", pos: "adj.", th: "ล้ำค่า, มีคุณค่ามาก" },
+    { id: 26, numInPage: 26, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Valuable", pos: "adj.", th: "มีค่า, มีประโยชน์" },
+    { id: 27, numInPage: 27, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Priceless", pos: "adj.", th: "มีค่ามากจนประเมินราคาไม่ได้" },
+    { id: 28, numInPage: 28, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Invaluable", pos: "adj.", th: "มีคุณค่ามหาศาล, ประเมินค่าไม่ได้" },
+    { id: 29, numInPage: 29, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Concerning", pos: "prep.", th: "เกี่ยวกับ, ในเรื่องของ" },
+    { id: 30, numInPage: 30, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "About", pos: "prep.", th: "เกี่ยวกับ" },
+    { id: 31, numInPage: 31, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Tier", pos: "n.", th: "ระดับ, ขั้น, ชั้น" },
+    { id: 32, numInPage: 32, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Take things into my own hands", pos: "phrase / expression", th: "ลงมือจัดการเรื่องต่าง ๆ ด้วยตัวเอง" },
+    { id: 33, numInPage: 33, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Monetization", pos: "n.", th: "การสร้างรายได้, การเปลี่ยนสิ่งใดให้เป็นเงิน" },
+    { id: 34, numInPage: 34, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Frame", pos: "n./v.", th: "กรอบ, โครงสร้าง / ใส่ร้าย, วางกรอบความคิด" },
+    { id: 35, numInPage: 35, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "A hard sell", pos: "idiom", th: "สิ่งที่ขายหรือโน้มน้าวให้คนยอมรับได้ยาก" },
+    { id: 36, numInPage: 36, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Primarily", pos: "adv.", th: "โดยหลักแล้ว, เป็นส่วนใหญ่" },
+    { id: 37, numInPage: 37, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Primarily as", pos: "phrase / expression", th: "โดยหลักแล้วในฐานะ..." },
+    { id: 38, numInPage: 38, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Deliberate", pos: "adj./v.", th: "ตั้งใจ, จงใจ / ไตร่ตรองอย่างรอบคอบ" },
+    { id: 39, numInPage: 39, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Ideology", pos: "n.", th: "อุดมการณ์, ระบบความคิด" },
+    { id: 40, numInPage: 40, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Have a bone to pick with someone", pos: "phrase / expression", th: "มีเรื่องคาใจกับใครบางคน, มีเรื่องต้องสะสาง" },
+    { id: 41, numInPage: 41, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Obstetrics", pos: "n.", th: "สูติศาสตร์ (สาขาการแพทย์เกี่ยวกับการตั้งครรภ์และการคลอด)" },
+    { id: 42, numInPage: 42, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Gynecology", pos: "n.", th: "นรีเวชวิทยา (สาขาการแพทย์เกี่ยวกับระบบสืบพันธุ์สตรี)" },
+    { id: 43, numInPage: 43, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Have a leg to stand on", pos: "phrase / expression", th: "มีเหตุผลหรือหลักฐานรองรับ, มีข้อได้เปรียบในการโต้แย้ง" },
+    { id: 44, numInPage: 44, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Kill two birds with one stone", pos: "phrase / expression", th: "ยิงปืนนัดเดียวได้นกสองตัว" },
+    { id: 45, numInPage: 45, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Have a hand to play", pos: "phrase / expression", th: "ยังมีไพ่ในมือ, ยังมีทางเลือกหรืออำนาจต่อรอง" },
+    { id: 46, numInPage: 46, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Working class", pos: "n.", th: "ชนชั้นแรงงาน" },
+    { id: 47, numInPage: 47, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Well-fed", pos: "adj.", th: "ได้รับอาหารอย่างเพียงพอ, กินดีอยู่ดี" },
+    { id: 48, numInPage: 48, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Storm in a teacup", pos: "idiom", th: "เรื่องเล็กที่ถูกทำให้กลายเป็นเรื่องใหญ่" },
+    { id: 49, numInPage: 49, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "For the sake of", pos: "phrase / expression", th: "เพื่อเห็นแก่..., เพื่อประโยชน์ของ..." },
+    { id: 50, numInPage: 50, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Misandry", pos: "n.", th: "ความเกลียดชังผู้ชาย" },
+    { id: 51, numInPage: 51, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "A shot in the dark", pos: "idiom", th: "การคาดเดาโดยไม่มีข้อมูลหรือหลักฐานแน่ชัด" },
+    { id: 52, numInPage: 52, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Feel grounded", pos: "phrase / expression", th: "รู้สึกมั่นคงทางจิตใจ, รู้สึกสงบและอยู่กับความเป็นจริง" },
+    { id: 53, numInPage: 53, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Testimony", pos: "n.", th: "คำให้การ, คำเบิกความ, คำบอกเล่า" },
+    { id: 54, numInPage: 54, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Personal testimony", pos: "n.", th: "คำบอกเล่าจากประสบการณ์ส่วนตัว" },
+    { id: 55, numInPage: 55, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Justification", pos: "n.", th: "เหตุผลสนับสนุน, การให้เหตุผลอันชอบธรรม" },
+    { id: 56, numInPage: 56, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Accord", pos: "n./v.", th: "ข้อตกลง, สนธิสัญญา / สอดคล้อง, มอบให้" },
+    { id: 57, numInPage: 57, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Out of line", pos: "idiom", th: "ไม่เหมาะสม, ล้ำเส้น, เกินขอบเขต" },
+    { id: 58, numInPage: 58, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "A moral contradiction", pos: "n.", th: "ความขัดแย้งทางศีลธรรม" },
+    { id: 59, numInPage: 59, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Citation", pos: "n.", th: "การอ้างอิง, การยกข้อความ, หมายเรียก" },
+    { id: 60, numInPage: 60, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Statement", pos: "n.", th: "คำแถลงการณ์, ข้อความ, คำกล่าว" },
+    { id: 61, numInPage: 61, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Promising", pos: "adj.", th: "มีอนาคตที่ดี, มีแนวโน้มประสบความสำเร็จ" },
+    { id: 62, numInPage: 62, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Gratitude", pos: "n.", th: "ความรู้สึกขอบคุณ, ความซาบซึ้งในบุญคุณ" },
+    { id: 63, numInPage: 63, cat: "page_1", catName: "หน้า 1 — แม่มิว ติวเข้ม A-Level", en: "Withdraw", pos: "v.", th: "ถอนตัว, ถอนเงิน, ถอนคำพูด, ถอยออกมา" },
+    { id: 64, numInPage: 1, cat: "page_3", catName: "หน้า 3 — แม่มิว ติวเข้ม", en: "Juggle", pos: "v.", th: "จัดการหลายสิ่งหลายอย่างพร้อมกัน" },
+    { id: 65, numInPage: 2, cat: "page_3", catName: "หน้า 3 — แม่มิว ติวเข้ม", en: "Could do better with", pos: "phrase / expression", th: "น่าจะทำได้ดีกว่านี้หากมี..." },
+    { id: 66, numInPage: 3, cat: "page_3", catName: "หน้า 3 — แม่มิว ติวเข้ม", en: "Freak out", pos: "v.", th: "ตื่นตระหนก, ตกใจกลัวอย่างมาก" },
+    { id: 67, numInPage: 4, cat: "page_3", catName: "หน้า 3 — แม่มิว ติวเข้ม", en: "Off to a flying start", pos: "idiom", th: "เริ่มต้นได้อย่างยอดเยี่ยม" },
+    { id: 68, numInPage: 5, cat: "page_3", catName: "หน้า 3 — แม่มิว ติวเข้ม", en: "Third time's a charm", pos: "idiom", th: "ความพยายามครั้งที่สามมักจะประสบความสำเร็จ" },
+    { id: 69, numInPage: 6, cat: "page_3", catName: "หน้า 3 — แม่มิว ติวเข้ม", en: "Take something with a grain of salt", pos: "phrase / expression", th: "ฟังหูไว้หู, อย่าเพิ่งเชื่อทั้งหมด" },
+    { id: 70, numInPage: 7, cat: "page_3", catName: "หน้า 3 — แม่มิว ติวเข้ม", en: "Call the shots", pos: "idiom", th: "เป็นผู้ตัดสินใจ, เป็นผู้มีอำนาจสั่งการ" },
+    { id: 71, numInPage: 8, cat: "page_3", catName: "หน้า 3 — แม่มิว ติวเข้ม", en: "Give in to", pos: "phrasal verb", th: "ยอมจำนนต่อ, ยอมทำตาม" },
+    { id: 72, numInPage: 9, cat: "page_3", catName: "หน้า 3 — แม่มิว ติวเข้ม", en: "Give up", pos: "phrasal verb", th: "ยอมแพ้, ล้มเลิก" },
+    { id: 73, numInPage: 10, cat: "page_3", catName: "หน้า 3 — แม่มิว ติวเข้ม", en: "Touch base with", pos: "idiom", th: "ติดต่อพูดคุยเพื่ออัปเดตความคืบหน้า" },
+    { id: 74, numInPage: 11, cat: "page_3", catName: "หน้า 3 — แม่มิว ติวเข้ม", en: "Touch on", pos: "phrasal verb", th: "กล่าวถึงประเด็นใดประเด็นหนึ่งอย่างสั้น ๆ" },
+    { id: 75, numInPage: 12, cat: "page_3", catName: "หน้า 3 — แม่มิว ติวเข้ม", en: "Touch and go", pos: "idiom", th: "สถานการณ์ไม่แน่นอน, หมิ่นเหม่" },
+    { id: 76, numInPage: 13, cat: "page_3", catName: "หน้า 3 — แม่มิว ติวเข้ม", en: "A penny for your thoughts", pos: "idiom", th: "กำลังคิดอะไรอยู่หรือเปล่า?" },
+    { id: 77, numInPage: 14, cat: "page_3", catName: "หน้า 3 — แม่มิว ติวเข้ม", en: "A bird in the hand is worth two in the bush", pos: "proverb", th: "สิ่งที่มีอยู่แน่นอนย่อมดีกว่าสิ่งที่ยังไม่แน่นอน" },
+    { id: 78, numInPage: 15, cat: "page_3", catName: "หน้า 3 — แม่มิว ติวเข้ม", en: "A friend in need is a friend indeed", pos: "proverb", th: "เพื่อนแท้คือเพื่อนที่อยู่เคียงข้างในยามลำบาก" },
+    { id: 79, numInPage: 16, cat: "page_3", catName: "หน้า 3 — แม่มิว ติวเข้ม", en: "Utmost", pos: "adj./n.", th: "สูงสุด, อย่างยิ่ง / ระดับสูงสุด" },
+    { id: 80, numInPage: 17, cat: "page_3", catName: "หน้า 3 — แม่มิว ติวเข้ม", en: "Every now and then", pos: "idiom", th: "เป็นครั้งคราว, นาน ๆ ที" },
+    { id: 81, numInPage: 18, cat: "page_3", catName: "หน้า 3 — แม่มิว ติวเข้ม", en: "Get caught up in", pos: "phrasal verb", th: "เข้าไปพัวพันกับ, หมกมุ่นอยู่กับ" },
+    { id: 82, numInPage: 19, cat: "page_3", catName: "หน้า 3 — แม่มิว ติวเข้ม", en: "Crunch time", pos: "n.", th: "ช่วงเวลาสำคัญที่ต้องเร่งมือ, ช่วงเวลาคับขัน" },
+    { id: 83, numInPage: 20, cat: "page_3", catName: "หน้า 3 — แม่มิว ติวเข้ม", en: "Get hung up on", pos: "phrasal verb", th: "ยึดติดกับ, กังวลกับบางสิ่งมากเกินไป" },
+    { id: 84, numInPage: 21, cat: "page_3", catName: "หน้า 3 — แม่มิว ติวเข้ม", en: "Slip-up", pos: "n.", th: "ความผิดพลาดเล็ก ๆ น้อย ๆ" },
+    { id: 85, numInPage: 22, cat: "page_3", catName: "หน้า 3 — แม่มิว ติวเข้ม", en: "Fall head over heels", pos: "idiom", th: "ตกหลุมรักอย่างหัวปักหัวปำ" },
+    { id: 86, numInPage: 23, cat: "page_3", catName: "หน้า 3 — แม่มิว ติวเข้ม", en: "Swamp", pos: "n./v.", th: "หนองบึง / ทำให้มีงานล้นมือ, ท่วมท้น" },
+    { id: 87, numInPage: 24, cat: "page_3", catName: "หน้า 3 — แม่มิว ติวเข้ม", en: "Keep up with", pos: "phrasal verb", th: "ตามให้ทัน, ติดตามความเปลี่ยนแปลง" },
+    { id: 88, numInPage: 25, cat: "page_3", catName: "หน้า 3 — แม่มิว ติวเข้ม", en: "A matter of", pos: "phrase / expression", th: "เป็นเรื่องของ..., ขึ้นอยู่กับ..." },
+    { id: 89, numInPage: 26, cat: "page_3", catName: "หน้า 3 — แม่มิว ติวเข้ม", en: "Victimize", pos: "v.", th: "ทำให้ตกเป็นเหยื่อ, รังแก" },
+    { id: 90, numInPage: 27, cat: "page_3", catName: "หน้า 3 — แม่มิว ติวเข้ม", en: "Freedom of speech", pos: "n.", th: "เสรีภาพในการพูด, เสรีภาพในการแสดงความคิดเห็น" },
+    { id: 91, numInPage: 28, cat: "page_3", catName: "หน้า 3 — แม่มิว ติวเข้ม", en: "Weak-minded", pos: "adj.", th: "จิตใจอ่อนแอ, ถูกชักจูงได้ง่าย" },
+    { id: 92, numInPage: 1, cat: "page_4", catName: "หน้า 4", en: "Belittle", pos: "v.", th: "ดูถูกดูแคลน, ลดคุณค่าของผู้อื่น" },
+    { id: 93, numInPage: 2, cat: "page_4", catName: "หน้า 4", en: "There is a fine line between A and B", pos: "phrase / expression", th: "มีเส้นแบ่งบาง ๆ ระหว่าง A กับ B" },
+    { id: 94, numInPage: 3, cat: "page_4", catName: "หน้า 4", en: "Deliberate", pos: "adj.", th: "ตั้งใจ, จงใจ, ไตร่ตรองมาแล้ว" },
+    { id: 95, numInPage: 4, cat: "page_4", catName: "หน้า 4", en: "Distress", pos: "n./v.", th: "ความทุกข์ใจ, ความเดือดร้อน / ทำให้ทุกข์ใจ" },
+    { id: 96, numInPage: 5, cat: "page_4", catName: "หน้า 4", en: "Humidity", pos: "n.", th: "ความชื้นในอากาศ" },
+    { id: 97, numInPage: 6, cat: "page_4", catName: "หน้า 4", en: "Supple", pos: "adj.", th: "อ่อนนุ่ม, ยืดหยุ่น, ไม่แข็งกระด้าง" },
+    { id: 98, numInPage: 7, cat: "page_4", catName: "หน้า 4", en: "Fragrance", pos: "n.", th: "กลิ่นหอม, น้ำหอม" },
+    { id: 99, numInPage: 8, cat: "page_4", catName: "หน้า 4", en: "Cruelty-free", pos: "adj.", th: "ไม่ทดลองผลิตภัณฑ์กับสัตว์" },
+    { id: 100, numInPage: 9, cat: "page_4", catName: "หน้า 4", en: "Blow-drying", pos: "n.", th: "การเป่าผมให้แห้งด้วยเครื่องเป่าผม" },
+    { id: 101, numInPage: 10, cat: "page_4", catName: "หน้า 4", en: "Moisture", pos: "n.", th: "ความชื้น, ความชุ่มชื้น" },
+    { id: 102, numInPage: 11, cat: "page_4", catName: "หน้า 4", en: "Liberally", pos: "adv.", th: "อย่างมาก, อย่างอิสระ, อย่างทั่วถึง" },
+    { id: 103, numInPage: 12, cat: "page_4", catName: "หน้า 4", en: "Evenly", pos: "adv.", th: "อย่างสม่ำเสมอ, อย่างเท่าเทียมกัน" },
+    { id: 104, numInPage: 13, cat: "page_4", catName: "หน้า 4", en: "Saturate", pos: "v.", th: "ทำให้เปียกชุ่ม, ทำให้อิ่มตัว" },
+    { id: 105, numInPage: 14, cat: "page_4", catName: "หน้า 4", en: "Installment payment", pos: "n.", th: "การผ่อนชำระเงิน" },
+    { id: 106, numInPage: 15, cat: "page_4", catName: "หน้า 4", en: "Warranty", pos: "n.", th: "การรับประกันสินค้า" },
+    { id: 107, numInPage: 16, cat: "page_4", catName: "หน้า 4", en: "Serenity", pos: "n.", th: "ความสงบ, ความสงบสุข" },
+    { id: 108, numInPage: 17, cat: "page_4", catName: "หน้า 4", en: "Peace", pos: "n.", th: "สันติภาพ, ความสงบสุข" },
+    { id: 109, numInPage: 18, cat: "page_4", catName: "หน้า 4", en: "Underwhelming", pos: "adj.", th: "ไม่น่าประทับใจเท่าที่คาดหวัง, จืดชืด" },
+    { id: 110, numInPage: 19, cat: "page_4", catName: "หน้า 4", en: "Upon + N./V-ing", pos: "phrase / expression", th: "เมื่อ..., ทันทีที่..." },
+    { id: 111, numInPage: 20, cat: "page_4", catName: "หน้า 4", en: "Settle in", pos: "phrasal verb", th: "ปรับตัวให้เข้าที่, เริ่มคุ้นเคยกับสถานที่ใหม่" },
+    { id: 112, numInPage: 21, cat: "page_4", catName: "หน้า 4", en: "Fall on deaf ears", pos: "idiom", th: "ถูกเพิกเฉย, ไม่มีใครรับฟัง" },
+    { id: 113, numInPage: 22, cat: "page_4", catName: "หน้า 4", en: "Lackluster", pos: "adj.", th: "จืดชืด, ไม่น่าสนใจ, ขาดความมีชีวิตชีวา" },
+    { id: 114, numInPage: 23, cat: "page_4", catName: "หน้า 4", en: "Amplify", pos: "v.", th: "ขยายเสียง, เพิ่มความรุนแรงหรือผลกระทบ" },
+    { id: 115, numInPage: 24, cat: "page_4", catName: "หน้า 4", en: "Mediocre", pos: "adj.", th: "ธรรมดา, ปานกลาง, ไม่โดดเด่น" },
+    { id: 116, numInPage: 25, cat: "page_4", catName: "หน้า 4", en: "Disinterested", pos: "adj.", th: "เป็นกลาง, ไม่มีผลประโยชน์เกี่ยวข้อง (ไม่ใช่ความหมายหลักว่าไม่สนใจ)" },
+    { id: 117, numInPage: 1, cat: "page_5", catName: "หน้า 5", en: "Outright", pos: "adv./adj.", th: "โดยสิ้นเชิง, อย่างเปิดเผย, โดยตรง" },
+    { id: 118, numInPage: 2, cat: "page_5", catName: "หน้า 5", en: "Completely", pos: "adv.", th: "อย่างสมบูรณ์, โดยสิ้นเชิง" },
+    { id: 119, numInPage: 3, cat: "page_5", catName: "หน้า 5", en: "Resolution", pos: "n.", th: "การแก้ไขปัญหา, มติ, ความตั้งใจแน่วแน่" },
+    { id: 120, numInPage: 4, cat: "page_5", catName: "หน้า 5", en: "Fail to", pos: "v.", th: "ล้มเหลวที่จะ..., ไม่สามารถ..." },
+    { id: 121, numInPage: 5, cat: "page_5", catName: "หน้า 5", en: "Live up to", pos: "phrasal verb", th: "ทำได้ตามมาตรฐานหรือความคาดหวัง" },
+    { id: 122, numInPage: 6, cat: "page_5", catName: "หน้า 5", en: "Cumulative", pos: "adj.", th: "ที่สะสมเพิ่มขึ้นเรื่อย ๆ" },
+    { id: 123, numInPage: 7, cat: "page_5", catName: "หน้า 5", en: "Advise against", pos: "v.", th: "แนะนำไม่ให้ทำ, เตือนไม่ให้ทำ" },
+    { id: 124, numInPage: 8, cat: "page_5", catName: "หน้า 5", en: "Undervalued", pos: "adj.", th: "ถูกประเมินค่าต่ำเกินไป, ไม่ได้รับการเห็นคุณค่า" },
+    { id: 125, numInPage: 9, cat: "page_5", catName: "หน้า 5", en: "Complimentary", pos: "adj.", th: "ฟรี, ไม่คิดเงิน / กล่าวชื่นชม" },
+    { id: 126, numInPage: 10, cat: "page_5", catName: "หน้า 5", en: "Complementary", pos: "adj.", th: "ที่เสริมกัน, ที่เติมเต็มซึ่งกันและกัน" },
+    { id: 127, numInPage: 11, cat: "page_5", catName: "หน้า 5", en: "Convene", pos: "v.", th: "เรียกประชุม, มารวมตัวกัน" },
+    { id: 128, numInPage: 12, cat: "page_5", catName: "หน้า 5", en: "Take center stage", pos: "idiom", th: "กลายเป็นจุดสนใจหลัก" },
+    { id: 129, numInPage: 13, cat: "page_5", catName: "หน้า 5", en: "Induce", pos: "v.", th: "ก่อให้เกิด, ชักนำ, กระตุ้น" },
+    { id: 130, numInPage: 14, cat: "page_5", catName: "หน้า 5", en: "Climate-induced", pos: "adj.", th: "ที่เกิดจากสภาพภูมิอากาศหรือการเปลี่ยนแปลงสภาพภูมิอากาศ" },
+    { id: 131, numInPage: 15, cat: "page_5", catName: "หน้า 5", en: "Pose a threat to", pos: "phrase / expression", th: "เป็นภัยคุกคามต่อ" },
+    { id: 132, numInPage: 16, cat: "page_5", catName: "หน้า 5", en: "Foremost", pos: "adj./adv.", th: "สำคัญที่สุด, ชั้นแนวหน้า" },
+    { id: 133, numInPage: 17, cat: "page_5", catName: "หน้า 5", en: "Senior citizen", pos: "n.", th: "ผู้สูงอายุ" },
+    { id: 134, numInPage: 18, cat: "page_5", catName: "หน้า 5", en: "Claim a life", pos: "idiom", th: "คร่าชีวิต" },
+    { id: 135, numInPage: 19, cat: "page_5", catName: "หน้า 5", en: "Life expectancy", pos: "n.", th: "อายุขัยเฉลี่ย" },
+    { id: 136, numInPage: 20, cat: "page_5", catName: "หน้า 5", en: "Countrywide", pos: "adv./adj.", th: "ทั่วประเทศ" },
+    { id: 137, numInPage: 21, cat: "page_5", catName: "หน้า 5", en: "Nationwide", pos: "adv./adj.", th: "ทั่วประเทศ" },
+    { id: 138, numInPage: 1, cat: "page_6", catName: "หน้า 6", en: "Urbanization", pos: "n.", th: "การขยายตัวของเมือง, การกลายเป็นเมือง" },
+    { id: 139, numInPage: 2, cat: "page_6", catName: "หน้า 6", en: "Extremist", pos: "n./adj.", th: "ผู้มีแนวคิดสุดโต่ง, หัวรุนแรง" },
+    { id: 140, numInPage: 3, cat: "page_6", catName: "หน้า 6", en: "Grapple with", pos: "phrasal verb", th: "ต่อสู้ดิ้นรนกับ, พยายามรับมือกับ" },
+    { id: 141, numInPage: 4, cat: "page_6", catName: "หน้า 6", en: "Mainstream media", pos: "n.", th: "สื่อกระแสหลัก" },
+    { id: 142, numInPage: 5, cat: "page_6", catName: "หน้า 6", en: "Mingle", pos: "v.", th: "ผสมผสาน, เข้าสังคม, พูดคุยปะปนกับผู้อื่น" },
+    { id: 143, numInPage: 6, cat: "page_6", catName: "หน้า 6", en: "Amalgamation", pos: "n.", th: "การรวมตัว, การหลอมรวม" },
+    { id: 144, numInPage: 7, cat: "page_6", catName: "หน้า 6", en: "Quest for", pos: "n.", th: "การแสวงหา, การค้นหาสิ่งใดสิ่งหนึ่ง" },
+    { id: 145, numInPage: 8, cat: "page_6", catName: "หน้า 6", en: "Lighthearted", pos: "adj.", th: "ร่าเริง, เบิกบาน, ไม่เคร่งเครียด" },
+    { id: 146, numInPage: 9, cat: "page_6", catName: "หน้า 6", en: "Mechanism", pos: "n.", th: "กลไก, กระบวนการทำงาน" },
+    { id: 147, numInPage: 10, cat: "page_6", catName: "หน้า 6", en: "Permeate", pos: "v.", th: "แทรกซึมไปทั่ว, แพร่กระจายไปทั่ว" },
+    { id: 148, numInPage: 11, cat: "page_6", catName: "หน้า 6", en: "Respective", pos: "adj.", th: "ของแต่ละคน, ตามลำดับของแต่ละสิ่ง" },
+    { id: 149, numInPage: 12, cat: "page_6", catName: "หน้า 6", en: "Myriad", pos: "n./adj.", th: "จำนวนมากมายมหาศาล, นับไม่ถ้วน" },
+    { id: 150, numInPage: 13, cat: "page_6", catName: "หน้า 6", en: "A decent life", pos: "n.", th: "ชีวิตที่ดี, ชีวิตที่เหมาะสมและมีคุณภาพ" },
+    { id: 151, numInPage: 14, cat: "page_6", catName: "หน้า 6", en: "Swift", pos: "adj./adv.", th: "รวดเร็ว, ฉับไว" },
+    { id: 152, numInPage: 15, cat: "page_6", catName: "หน้า 6", en: "Exemplar", pos: "n.", th: "แบบอย่าง, ตัวอย่างที่ดี" },
+    { id: 153, numInPage: 16, cat: "page_6", catName: "หน้า 6", en: "Quintessential", pos: "adj.", th: "เป็นแก่นแท้, เป็นตัวอย่างที่สมบูรณ์แบบของสิ่งนั้น" },
+    { id: 154, numInPage: 17, cat: "page_6", catName: "หน้า 6", en: "Spike", pos: "n./v.", th: "การพุ่งสูงขึ้นอย่างรวดเร็ว / พุ่งสูงขึ้น, เพิ่มขึ้นฉับพลัน" },
+    { id: 155, numInPage: 18, cat: "page_6", catName: "หน้า 6", en: "Empowered", pos: "adj.", th: "มีพลังอำนาจ, ได้รับพลังหรือความมั่นใจ" },
+    { id: 156, numInPage: 19, cat: "page_6", catName: "หน้า 6", en: "Conducive", pos: "adj.", th: "เอื้ออำนวยต่อ, ส่งเสริมให้เกิด" },
+    { id: 157, numInPage: 20, cat: "page_6", catName: "หน้า 6", en: "Proactive", pos: "adj.", th: "เชิงรุก, ลงมือทำล่วงหน้า" },
+    { id: 158, numInPage: 21, cat: "page_6", catName: "หน้า 6", en: "Entity", pos: "n.", th: "หน่วยงาน, องค์กร, สิ่งที่มีตัวตน" },
+    { id: 159, numInPage: 22, cat: "page_6", catName: "หน้า 6", en: "Cohesive", pos: "adj.", th: "ที่เป็นอันหนึ่งอันเดียวกัน, กลมเกลียว" },
+    { id: 160, numInPage: 23, cat: "page_6", catName: "หน้า 6", en: "Cornerstone", pos: "n.", th: "รากฐานสำคัญ, หลักสำคัญ" },
+    { id: 161, numInPage: 24, cat: "page_6", catName: "หน้า 6", en: "Resolute", pos: "adj.", th: "แน่วแน่, เด็ดเดี่ยว" },
+    { id: 162, numInPage: 25, cat: "page_6", catName: "หน้า 6", en: "Steer", pos: "v.", th: "บังคับทิศทาง, นำทาง, ชี้นำ" },
+    { id: 163, numInPage: 26, cat: "page_6", catName: "หน้า 6", en: "Above all", pos: "idiom", th: "เหนือสิ่งอื่นใด, ที่สำคัญที่สุด" },
+    { id: 164, numInPage: 27, cat: "page_6", catName: "หน้า 6", en: "Accord", pos: "n./v.", th: "ข้อตกลง, ความสอดคล้อง / มอบให้" },
+    { id: 165, numInPage: 28, cat: "page_6", catName: "หน้า 6", en: "Bypass", pos: "v./n.", th: "หลีกเลี่ยง, ข้ามขั้นตอน / ทางเลี่ยง" },
+    { id: 166, numInPage: 29, cat: "page_6", catName: "หน้า 6", en: "Unmatched", pos: "adj.", th: "ไม่มีใครเทียบได้, ไร้คู่แข่ง" },
+    { id: 167, numInPage: 30, cat: "page_6", catName: "หน้า 6", en: "Ally", pos: "n./v.", th: "พันธมิตร / ร่วมมือเป็นพันธมิตร" },
+    { id: 168, numInPage: 31, cat: "page_6", catName: "หน้า 6", en: "Resort to", pos: "phrasal verb", th: "หันไปใช้วิธีใดวิธีหนึ่ง โดยเฉพาะเมื่อไม่มีทางเลือกอื่น" },
+    { id: 169, numInPage: 32, cat: "page_6", catName: "หน้า 6", en: "Disregard", pos: "v./n.", th: "เพิกเฉย, ไม่คำนึงถึง / การไม่ใส่ใจ" },
+    { id: 170, numInPage: 33, cat: "page_6", catName: "หน้า 6", en: "All-time low", pos: "n.", th: "ระดับต่ำที่สุดเท่าที่เคยมีมา" },
+    { id: 171, numInPage: 34, cat: "page_6", catName: "หน้า 6", en: "Discrepancy", pos: "n.", th: "ความแตกต่างที่ไม่สอดคล้องกัน, ความคลาดเคลื่อน" },
+    { id: 172, numInPage: 35, cat: "page_6", catName: "หน้า 6", en: "Stark", pos: "adj.", th: "ชัดเจนอย่างมาก, รุนแรง, แตกต่างอย่างเห็นได้ชัด" },
+    { id: 173, numInPage: 36, cat: "page_6", catName: "หน้า 6", en: "Rigid", pos: "adj.", th: "แข็งทื่อ, เข้มงวด, ไม่ยืดหยุ่น" },
+    { id: 174, numInPage: 37, cat: "page_6", catName: "หน้า 6", en: "Pivotal", pos: "adj.", th: "สำคัญอย่างยิ่ง, เป็นจุดเปลี่ยนสำคัญ" },
+    { id: 175, numInPage: 1, cat: "page_7", catName: "หน้า 7", en: "Equity", pos: "n.", th: "ความเป็นธรรม, ความเสมอภาค" },
+    { id: 176, numInPage: 2, cat: "page_7", catName: "หน้า 7", en: "Equitable", pos: "adj.", th: "เป็นธรรม, เท่าเทียมอย่างเหมาะสม" },
+    { id: 177, numInPage: 3, cat: "page_7", catName: "หน้า 7", en: "Trajectory", pos: "n.", th: "วิถีการเคลื่อนที่, แนวโน้มการพัฒนา" },
+    { id: 178, numInPage: 4, cat: "page_7", catName: "หน้า 7", en: "Solidarity", pos: "n.", th: "ความสามัคคี, ความเป็นน้ำหนึ่งใจเดียวกัน" },
+    { id: 179, numInPage: 5, cat: "page_7", catName: "หน้า 7", en: "Lash out", pos: "phrasal verb", th: "ตอบโต้อย่างรุนแรง, ระเบิดอารมณ์ใส่" },
+    { id: 180, numInPage: 6, cat: "page_7", catName: "หน้า 7", en: "Slur", pos: "n./v.", th: "คำพูดเหยียดหยาม, คำดูถูก / พูดไม่ชัด" },
+    { id: 181, numInPage: 7, cat: "page_7", catName: "หน้า 7", en: "Doxing", pos: "n.", th: "การเปิดเผยข้อมูลส่วนตัวของผู้อื่นโดยไม่ได้รับอนุญาต" },
+    { id: 182, numInPage: 8, cat: "page_7", catName: "หน้า 7", en: "As opposed to", pos: "phrase / expression", th: "เมื่อเทียบกับ..., ซึ่งแตกต่างจาก..." },
+    { id: 183, numInPage: 9, cat: "page_7", catName: "หน้า 7", en: "Dismiss", pos: "v.", th: "ปัดตก, ยกเลิก, ไล่ออก, ไม่ให้ความสำคัญ" },
+    { id: 184, numInPage: 10, cat: "page_7", catName: "หน้า 7", en: "In tandem with", pos: "phrase / expression", th: "ควบคู่ไปกับ, ทำงานร่วมกันกับ" },
+    { id: 185, numInPage: 11, cat: "page_7", catName: "หน้า 7", en: "Supremacy", pos: "n.", th: "อำนาจสูงสุด, ความเป็นใหญ่เหนือผู้อื่น" },
+    { id: 186, numInPage: 12, cat: "page_7", catName: "หน้า 7", en: "March", pos: "n./v.", th: "การเดินขบวนประท้วง / เดินขบวน" },
+    { id: 187, numInPage: 13, cat: "page_7", catName: "หน้า 7", en: "Overdue", pos: "adj.", th: "เลยกำหนด, ค้างชำระ, ล่าช้ากว่ากำหนด" },
+    { id: 188, numInPage: 14, cat: "page_7", catName: "หน้า 7", en: "Oversee", pos: "v.", th: "กำกับดูแล, ควบคุม, ตรวจตรา" },
+    { id: 189, numInPage: 1, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Compel", pos: "v.", th: "บังคับ, ทำให้จำเป็นต้องทำ" },
+    { id: 190, numInPage: 2, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Force", pos: "v./n.", th: "บังคับ, ใช้กำลัง / แรง, กำลัง" },
+    { id: 191, numInPage: 3, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Coerce", pos: "v.", th: "บีบบังคับ, ข่มขู่ให้ทำ" },
+    { id: 192, numInPage: 4, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Delight", pos: "n./v.", th: "ความยินดี / ทำให้ยินดี" },
+    { id: 193, numInPage: 5, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Plausible", pos: "adj.", th: "ฟังดูสมเหตุสมผล, น่าเชื่อถือ" },
+    { id: 194, numInPage: 6, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Acknowledge", pos: "v.", th: "ยอมรับ, รับทราบ, แสดงการรับรู้" },
+    { id: 195, numInPage: 7, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Supplement", pos: "v./n.", th: "เสริม, เพิ่มเติม / อาหารเสริมหรือส่วนเพิ่มเติม" },
+    { id: 196, numInPage: 8, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Concise", pos: "adj.", th: "สั้นกระชับ, ได้ใจความ" },
+    { id: 197, numInPage: 9, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Facilitate", pos: "v.", th: "อำนวยความสะดวก, ทำให้เกิดขึ้นได้ง่าย" },
+    { id: 198, numInPage: 10, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Prophecy", pos: "n.", th: "คำทำนาย, การพยากรณ์" },
+    { id: 199, numInPage: 11, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Anticipate", pos: "v.", th: "คาดการณ์ล่วงหน้า, คาดหวัง" },
+    { id: 200, numInPage: 12, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Foresee", pos: "v.", th: "มองเห็นล่วงหน้า, คาดการณ์" },
+    { id: 201, numInPage: 13, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Peculiar", pos: "adj.", th: "แปลกประหลาด, เฉพาะตัว" },
+    { id: 202, numInPage: 14, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Tedious", pos: "adj.", th: "น่าเบื่อหน่าย, ยืดเยื้อ" },
+    { id: 203, numInPage: 15, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Merge", pos: "v.", th: "รวมเข้าด้วยกัน, ควบรวม" },
+    { id: 204, numInPage: 16, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Diminish", pos: "v.", th: "ลดลง, ทำให้ลดน้อยลง" },
+    { id: 205, numInPage: 17, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Decrease", pos: "v./n.", th: "ลดลง, การลดลง" },
+    { id: 206, numInPage: 18, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Fortify", pos: "v.", th: "เสริมความแข็งแกร่ง, เสริมกำลัง, ป้องกันให้แข็งแรง" },
+    { id: 207, numInPage: 19, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Applaud", pos: "v.", th: "ปรบมือ, ชื่นชม, ยกย่อง" },
+    { id: 208, numInPage: 20, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Majority", pos: "n.", th: "คนส่วนใหญ่, เสียงข้างมาก" },
+    { id: 209, numInPage: 21, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Profound", pos: "adj.", th: "ลึกซึ้ง, ลึกซึ้งอย่างยิ่ง, รุนแรงมาก" },
+    { id: 210, numInPage: 22, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Morale", pos: "n.", th: "ขวัญและกำลังใจ" },
+    { id: 211, numInPage: 23, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Dignity", pos: "n.", th: "ศักดิ์ศรี, ความสง่างาม" },
+    { id: 212, numInPage: 24, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Prestige", pos: "n.", th: "เกียรติภูมิ, ชื่อเสียง, ความน่าเคารพ" },
+    { id: 213, numInPage: 25, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Spectacular", pos: "adj.", th: "น่าตื่นตาตื่นใจ, น่าประทับใจมาก" },
+    { id: 214, numInPage: 26, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Striking", pos: "adj.", th: "โดดเด่น, สะดุดตา, น่าประทับใจ" },
+    { id: 215, numInPage: 27, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Profitable", pos: "adj.", th: "มีกำไร, ให้ผลตอบแทนดี" },
+    { id: 216, numInPage: 28, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Menace", pos: "n./v.", th: "ภัยคุกคาม, สิ่งที่เป็นอันตราย / คุกคาม" },
+    { id: 217, numInPage: 29, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Accidental", pos: "adj.", th: "โดยบังเอิญ, ไม่ได้ตั้งใจ" },
+    { id: 218, numInPage: 30, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Intellectual", pos: "adj./n.", th: "เกี่ยวกับสติปัญญา / ปัญญาชน" },
+    { id: 219, numInPage: 31, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Considerate", pos: "adj.", th: "เห็นอกเห็นใจ, คำนึงถึงความรู้สึกผู้อื่น" },
+    { id: 220, numInPage: 32, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Comply", pos: "v.", th: "ปฏิบัติตาม, ยอมทำตามกฎ" },
+    { id: 221, numInPage: 33, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Remedy", pos: "n./v.", th: "วิธีแก้ไข, ยารักษาโรค / แก้ไข" },
+    { id: 222, numInPage: 34, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Ample", pos: "adj.", th: "มากมาย, เพียงพอ, เหลือเฟือ" },
+    { id: 223, numInPage: 35, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Plentiful", pos: "adj.", th: "มีอยู่มากมาย, อุดมสมบูรณ์" },
+    { id: 224, numInPage: 36, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Reverse", pos: "v./adj./n.", th: "ย้อนกลับ, กลับด้าน / ตรงกันข้าม" },
+    { id: 225, numInPage: 37, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Novice", pos: "n.", th: "มือใหม่, ผู้ไม่มีประสบการณ์" },
+    { id: 226, numInPage: 38, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Beginner", pos: "n.", th: "ผู้เริ่มต้น" },
+    { id: 227, numInPage: 39, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Veteran", pos: "n./adj.", th: "ผู้มีประสบการณ์สูง, ทหารผ่านศึก" },
+    { id: 228, numInPage: 40, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Imminent", pos: "adj.", th: "ที่ใกล้จะเกิดขึ้น, จวนเจียน" },
+    { id: 229, numInPage: 41, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Superficial", pos: "adj.", th: "ผิวเผิน, ตื้นเขิน, ภายนอก" },
+    { id: 230, numInPage: 42, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Shallow", pos: "adj.", th: "ตื้น, ผิวเผิน, ไม่ลึกซึ้ง" },
+    { id: 231, numInPage: 43, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Opinionated", pos: "adj.", th: "มีความคิดเห็นรุนแรงและยึดมั่นในความคิดตนเอง" },
+    { id: 232, numInPage: 44, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Rehearse", pos: "v.", th: "ฝึกซ้อม, ซักซ้อม" },
+    { id: 233, numInPage: 45, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Tentative", pos: "adj.", th: "ยังไม่แน่นอน, ชั่วคราว, เบื้องต้น" },
+    { id: 234, numInPage: 46, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Unconfirmed", pos: "adj.", th: "ยังไม่ได้รับการยืนยัน" },
+    { id: 235, numInPage: 47, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Delicate", pos: "adj.", th: "บอบบาง, ละเอียดอ่อน, ประณีต" },
+    { id: 236, numInPage: 48, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Modest", pos: "adj.", th: "ถ่อมตัว, ไม่โอ้อวด, เรียบง่าย" },
+    { id: 237, numInPage: 49, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Humble", pos: "adj./v.", th: "ถ่อมตัว, เจียมเนื้อเจียมตัว / ทำให้ถ่อมตน" },
+    { id: 238, numInPage: 50, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Arrogant", pos: "adj.", th: "หยิ่งยโส, ทะนงตน" },
+    { id: 239, numInPage: 51, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Humane", pos: "adj.", th: "มีมนุษยธรรม, มีเมตตา" },
+    { id: 240, numInPage: 52, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Reminisce", pos: "v.", th: "รำลึกถึงอดีต, หวนคิดถึงความทรงจำ" },
+    { id: 241, numInPage: 53, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Recollect", pos: "v.", th: "ระลึกถึง, จำได้" },
+    { id: 242, numInPage: 54, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Look back", pos: "phrasal verb", th: "มองย้อนกลับไป, หวนคิดถึงอดีต" },
+    { id: 243, numInPage: 55, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Retrospect", pos: "n.", th: "การมองย้อนกลับไปพิจารณาอดีต" },
+    { id: 244, numInPage: 56, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Complication", pos: "n.", th: "ความยุ่งยาก, ภาวะแทรกซ้อน" },
+    { id: 245, numInPage: 57, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Vigorous", pos: "adj.", th: "แข็งแรง, กระฉับกระเฉง, มีพลัง" },
+    { id: 246, numInPage: 58, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Energetic", pos: "adj.", th: "กระตือรือร้น, มีพลัง" },
+    { id: 247, numInPage: 59, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Exploit", pos: "v./n.", th: "เอาเปรียบ, แสวงหาประโยชน์ / วีรกรรม" },
+    { id: 248, numInPage: 60, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Amend", pos: "v.", th: "แก้ไขเพิ่มเติม, ปรับปรุง (กฎหมายหรือเอกสาร)" },
+    { id: 249, numInPage: 61, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Depart", pos: "v.", th: "ออกเดินทาง, จากไป" },
+    { id: 250, numInPage: 62, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Strive", pos: "v.", th: "พยายามอย่างหนัก, มุ่งมั่น" },
+    { id: 251, numInPage: 63, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Encounter", pos: "v./n.", th: "เผชิญหน้า, พบเจอ / การเผชิญหน้า" },
+    { id: 252, numInPage: 64, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Eccentric", pos: "adj./n.", th: "แปลกประหลาด, มีพฤติกรรมไม่เหมือนคนทั่วไป" },
+    { id: 253, numInPage: 65, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Habitual", pos: "adj.", th: "ที่ทำเป็นประจำ, ที่เป็นนิสัย" },
+    { id: 254, numInPage: 66, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Realistic", pos: "adj.", th: "สมจริง, อยู่บนพื้นฐานความเป็นจริง" },
+    { id: 255, numInPage: 67, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Prudent", pos: "adj.", th: "รอบคอบ, สุขุม, ระมัดระวัง" },
+    { id: 256, numInPage: 68, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Absurd", pos: "adj.", th: "ไร้สาระ, เหลวไหล, ไม่สมเหตุสมผล" },
+    { id: 257, numInPage: 69, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Patriotic", pos: "adj.", th: "รักชาติ, มีความรักชาติ" },
+    { id: 258, numInPage: 70, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Liable", pos: "adj.", th: "มีแนวโน้มที่จะ, มีความรับผิดชอบตามกฎหมาย" },
+    { id: 259, numInPage: 71, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Historical", pos: "adj.", th: "เกี่ยวกับประวัติศาสตร์, มีความสำคัญทางประวัติศาสตร์" },
+    { id: 260, numInPage: 72, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Functional", pos: "adj.", th: "ใช้งานได้จริง, สามารถทำหน้าที่ได้" },
+    { id: 261, numInPage: 73, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Disqualify", pos: "v.", th: "ตัดสิทธิ์, ทำให้หมดคุณสมบัติ" },
+    { id: 262, numInPage: 74, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Exotic", pos: "adj.", th: "แปลกใหม่, มาจากต่างประเทศ" },
+    { id: 263, numInPage: 75, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Arbitrary", pos: "adj.", th: "ตามอำเภอใจ, ไม่มีหลักเกณฑ์หรือเหตุผลชัดเจน" },
+    { id: 264, numInPage: 76, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Satisfactory", pos: "adj.", th: "น่าพึงพอใจ, เป็นที่ยอมรับ" },
+    { id: 265, numInPage: 77, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Legitimate", pos: "adj.", th: "ถูกต้องตามกฎหมาย, ชอบธรรม, สมเหตุสมผล" },
+    { id: 266, numInPage: 78, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Lawful", pos: "adj.", th: "ถูกต้องตามกฎหมาย" },
+    { id: 267, numInPage: 79, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Degradable", pos: "adj.", th: "สามารถย่อยสลายได้" },
+    { id: 268, numInPage: 80, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Beneficial", pos: "adj.", th: "เป็นประโยชน์, ให้ผลดี" },
+    { id: 269, numInPage: 81, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Compassion", pos: "n.", th: "ความเห็นอกเห็นใจ, ความเมตตากรุณา" },
+    { id: 270, numInPage: 82, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Apathy", pos: "n.", th: "ความเฉยเมย, การไม่สนใจ" },
+    { id: 271, numInPage: 83, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Indifferent", pos: "adj.", th: "ไม่แยแส, ไม่สนใจ, เป็นกลาง" },
+    { id: 272, numInPage: 84, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Elegant", pos: "adj.", th: "สง่างาม, ประณีต" },
+    { id: 273, numInPage: 85, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Graceful", pos: "adj.", th: "สง่างาม, อ่อนช้อย" },
+    { id: 274, numInPage: 86, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Dismay", pos: "n./v.", th: "ความตกใจหรือผิดหวัง / ทำให้ตกใจหรือท้อใจ" },
+    { id: 275, numInPage: 87, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Discourage", pos: "v.", th: "ทำให้ท้อใจ, กีดกันไม่ให้ทำ" },
+    { id: 276, numInPage: 88, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Liberal", pos: "adj.", th: "ใจกว้าง, เสรีนิยม" },
+    { id: 277, numInPage: 89, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Demoralization", pos: "n.", th: "การบั่นทอนขวัญและกำลังใจ" },
+    { id: 278, numInPage: 90, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Breakthrough", pos: "n.", th: "ความก้าวหน้าครั้งสำคัญ, การค้นพบครั้งสำคัญ" },
+    { id: 279, numInPage: 91, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Elite", pos: "adj./n.", th: "ชั้นยอด, ชั้นนำ / ชนชั้นนำ" },
+    { id: 280, numInPage: 92, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Assail", pos: "v.", th: "โจมตี, วิพากษ์วิจารณ์อย่างรุนแรง" },
+    { id: 281, numInPage: 93, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Attack", pos: "v./n.", th: "โจมตี, จู่โจม / การโจมตี" },
+    { id: 282, numInPage: 94, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Vary", pos: "v.", th: "แตกต่างกัน, เปลี่ยนแปลง, ผันแปร" },
+    { id: 283, numInPage: 95, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Calamity", pos: "n.", th: "หายนะ, ภัยพิบัติ" },
+    { id: 284, numInPage: 96, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Obscure", pos: "adj./v.", th: "คลุมเครือ, ไม่เป็นที่รู้จัก / ทำให้ไม่ชัดเจน" },
+    { id: 285, numInPage: 97, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Vague", pos: "adj.", th: "คลุมเครือ, ไม่ชัดเจน" },
+    { id: 286, numInPage: 98, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Hasty", pos: "adj.", th: "เร่งรีบ, ผลีผลาม" },
+    { id: 287, numInPage: 99, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Monitor", pos: "n./v.", th: "ผู้ตรวจสอบ, อุปกรณ์แสดงผล / เฝ้าติดตาม" },
+    { id: 288, numInPage: 100, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Ridicule", pos: "n./v.", th: "การเยาะเย้ย / เยาะเย้ย, ล้อเลียน" },
+    { id: 289, numInPage: 101, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Occurrence", pos: "n.", th: "เหตุการณ์ที่เกิดขึ้น, การเกิดขึ้น" },
+    { id: 290, numInPage: 102, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Forceful", pos: "adj.", th: "หนักแน่น, ทรงพลัง, มีอำนาจโน้มน้าว" },
+    { id: 291, numInPage: 103, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Summon", pos: "v.", th: "เรียกตัว, เรียกให้มาพบ, เรียกประชุม" },
+    { id: 292, numInPage: 104, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Dispense", pos: "v.", th: "แจกจ่าย, จ่ายยา, จัดสรร" },
+    { id: 293, numInPage: 105, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Tempt", pos: "v.", th: "ล่อลวง, ล่อใจ, ยั่วยวน" },
+    { id: 294, numInPage: 106, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Lure", pos: "v./n.", th: "ล่อ, ชักจูง / สิ่งล่อใจ" },
+    { id: 295, numInPage: 107, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Distort", pos: "v.", th: "บิดเบือน, ทำให้ผิดรูป" },
+    { id: 296, numInPage: 108, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Impair", pos: "v.", th: "ทำให้เสียหาย, บั่นทอนความสามารถ" },
+    { id: 297, numInPage: 109, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Adjoining", pos: "adj.", th: "ที่อยู่ติดกัน, ซึ่งประชิดกัน" },
+    { id: 298, numInPage: 110, cat: "page_8", catName: "หน้า 8 — Vocab เล่มขาว", en: "Adjacent", pos: "adj.", th: "อยู่ติดกัน, อยู่ใกล้เคียง" },
+    { id: 299, numInPage: 1, cat: "page_9", catName: "หน้า 9", en: "Immoral", pos: "adj.", th: "ผิดศีลธรรม, ไร้จริยธรรม" },
+    { id: 300, numInPage: 2, cat: "page_9", catName: "หน้า 9", en: "Onset", pos: "n.", th: "การเริ่มต้น, การเริ่มเกิดขึ้น (มักใช้กับโรคหรือเหตุการณ์ไม่พึงประสงค์)" },
+    { id: 301, numInPage: 3, cat: "page_9", catName: "หน้า 9", en: "Conventional", pos: "adj.", th: "ตามธรรมเนียม, แบบแผนทั่วไป, ตามประเพณีนิยม" },
+    { id: 302, numInPage: 4, cat: "page_9", catName: "หน้า 9", en: "Succumb", pos: "v.", th: "ยอมจำนน, พ่ายแพ้, ตกอยู่ภายใต้อิทธิพล" },
+    { id: 303, numInPage: 5, cat: "page_9", catName: "หน้า 9", en: "Advent", pos: "n.", th: "การมาถึง, การเกิดขึ้นของสิ่งใหม่" },
+    { id: 304, numInPage: 6, cat: "page_9", catName: "หน้า 9", en: "Ailment", pos: "n.", th: "โรคภัยไข้เจ็บ, อาการเจ็บป่วย" },
+    { id: 305, numInPage: 7, cat: "page_9", catName: "หน้า 9", en: "Pertinent", pos: "adj.", th: "เกี่ยวข้องโดยตรง, ตรงประเด็น" },
+    { id: 306, numInPage: 8, cat: "page_9", catName: "หน้า 9", en: "Parliamentary", pos: "adj.", th: "เกี่ยวกับรัฐสภา" },
+    { id: 307, numInPage: 9, cat: "page_9", catName: "หน้า 9", en: "Be tailored to", pos: "phrase", th: "ถูกปรับให้เหมาะสมกับ..." },
+    { id: 308, numInPage: 10, cat: "page_9", catName: "หน้า 9", en: "Proscribe", pos: "v.", th: "สั่งห้าม, ประกาศให้เป็นสิ่งผิดกฎหมาย" },
+    { id: 309, numInPage: 11, cat: "page_9", catName: "หน้า 9", en: "Imposing", pos: "adj.", th: "โอ่อ่า, น่าเกรงขาม, ดูยิ่งใหญ่" },
+    { id: 310, numInPage: 12, cat: "page_9", catName: "หน้า 9", en: "Array", pos: "n./v.", th: "การจัดเรียง, กลุ่มสิ่งของจำนวนมาก / จัดเรียง" },
+    { id: 311, numInPage: 13, cat: "page_9", catName: "หน้า 9", en: "Conceivable", pos: "adj.", th: "ที่สามารถจินตนาการได้, ที่เป็นไปได้" },
+    { id: 312, numInPage: 14, cat: "page_9", catName: "หน้า 9", en: "Withstand", pos: "v.", th: "ทนต่อ, ต้านทาน" },
+    { id: 313, numInPage: 15, cat: "page_9", catName: "หน้า 9", en: "Obedience", pos: "n.", th: "การเชื่อฟัง, การปฏิบัติตามคำสั่ง" },
+    { id: 314, numInPage: 16, cat: "page_9", catName: "หน้า 9", en: "Ethical", pos: "adj.", th: "มีจริยธรรม, ถูกต้องตามหลักศีลธรรม" },
+    { id: 315, numInPage: 17, cat: "page_9", catName: "หน้า 9", en: "Respectable", pos: "adj.", th: "น่านับถือ, มีชื่อเสียงดี, เหมาะสม" },
+    { id: 316, numInPage: 18, cat: "page_9", catName: "หน้า 9", en: "Complicate", pos: "v.", th: "ทำให้ซับซ้อน, ทำให้ยุ่งยาก" },
+    { id: 317, numInPage: 19, cat: "page_9", catName: "หน้า 9", en: "Confiscate", pos: "v.", th: "ยึดทรัพย์, ริบทรัพย์" },
+    { id: 318, numInPage: 20, cat: "page_9", catName: "หน้า 9", en: "Seize", pos: "v.", th: "ยึด, จับกุม, เข้าครอบครอง" },
+    { id: 319, numInPage: 21, cat: "page_9", catName: "หน้า 9", en: "Masculine", pos: "adj.", th: "เกี่ยวกับลักษณะความเป็นชาย" },
+    { id: 320, numInPage: 22, cat: "page_9", catName: "หน้า 9", en: "Unfavorable", pos: "adj.", th: "ไม่เป็นที่น่าพอใจ, ไม่เอื้ออำนวย" },
+    { id: 321, numInPage: 23, cat: "page_9", catName: "หน้า 9", en: "Offensive", pos: "adj./n.", th: "ก้าวร้าว, น่ารังเกียจ, ทำให้ขุ่นเคือง / การโจมตี" },
+    { id: 322, numInPage: 24, cat: "page_9", catName: "หน้า 9", en: "Benevolent", pos: "adj.", th: "มีเมตตา, ใจดี, ปรารถนาดี" },
+    { id: 323, numInPage: 25, cat: "page_9", catName: "หน้า 9", en: "Kind", pos: "adj./n.", th: "ใจดี, มีเมตตา / ชนิด, ประเภท" },
+    { id: 324, numInPage: 26, cat: "page_9", catName: "หน้า 9", en: "Comply with", pos: "phrasal verb", th: "ปฏิบัติตาม, ทำตามกฎหรือข้อกำหนด" },
+    { id: 325, numInPage: 27, cat: "page_9", catName: "หน้า 9", en: "Designate", pos: "v.", th: "กำหนด, แต่งตั้ง, ระบุ" },
+    { id: 326, numInPage: 28, cat: "page_9", catName: "หน้า 9", en: "Portray", pos: "v.", th: "พรรณนา, วาดภาพ, ถ่ายทอดบทบาท" },
+    { id: 327, numInPage: 29, cat: "page_9", catName: "หน้า 9", en: "Exceptional", pos: "adj.", th: "ยอดเยี่ยม, โดดเด่น, เป็นข้อยกเว้น" },
+    { id: 328, numInPage: 30, cat: "page_9", catName: "หน้า 9", en: "Mysterious", pos: "adj.", th: "ลึกลับ, เป็นปริศนา" },
+    { id: 329, numInPage: 31, cat: "page_9", catName: "หน้า 9", en: "Imitate", pos: "v.", th: "เลียนแบบ, เอาอย่าง" },
+    { id: 330, numInPage: 32, cat: "page_9", catName: "หน้า 9", en: "Bizarre", pos: "adj.", th: "แปลกประหลาด, พิสดาร" },
+    { id: 331, numInPage: 33, cat: "page_9", catName: "หน้า 9", en: "Odd", pos: "adj.", th: "แปลก, ผิดปกติ" },
+    { id: 332, numInPage: 34, cat: "page_9", catName: "หน้า 9", en: "Detrimental", pos: "adj.", th: "เป็นอันตราย, ก่อให้เกิดผลเสีย" },
+    { id: 333, numInPage: 35, cat: "page_9", catName: "หน้า 9", en: "Nutritious", pos: "adj.", th: "มีคุณค่าทางโภชนาการ" },
+    { id: 334, numInPage: 36, cat: "page_9", catName: "หน้า 9", en: "Initial", pos: "adj./n.", th: "แรกเริ่ม, เบื้องต้น / อักษรย่อชื่อ" },
+    { id: 335, numInPage: 37, cat: "page_9", catName: "หน้า 9", en: "Needless", pos: "adj.", th: "ไม่จำเป็น, ไร้ความจำเป็น" },
+    { id: 336, numInPage: 38, cat: "page_9", catName: "หน้า 9", en: "Indispensable", pos: "adj.", th: "จำเป็นอย่างยิ่ง, ขาดไม่ได้" },
+    { id: 337, numInPage: 39, cat: "page_9", catName: "หน้า 9", en: "Wasted", pos: "adj.", th: "สูญเปล่า, เสียไปโดยเปล่าประโยชน์" },
+    { id: 338, numInPage: 40, cat: "page_9", catName: "หน้า 9", en: "Nurture", pos: "v./n.", th: "เลี้ยงดู, บ่มเพาะ, ส่งเสริมการเติบโต / การเลี้ยงดู" },
+    { id: 339, numInPage: 41, cat: "page_9", catName: "หน้า 9", en: "Shrink", pos: "v.", th: "หดตัว, ลดขนาดลง, ลดจำนวนลง" },
+    { id: 340, numInPage: 42, cat: "page_9", catName: "หน้า 9", en: "Obstruct", pos: "v.", th: "ขัดขวาง, กีดขวาง" },
+    { id: 341, numInPage: 43, cat: "page_9", catName: "หน้า 9", en: "Trivial", pos: "adj.", th: "เล็กน้อย, ไม่สำคัญ" },
+    { id: 342, numInPage: 44, cat: "page_9", catName: "หน้า 9", en: "Provincial", pos: "adj./n.", th: "เกี่ยวกับจังหวัดหรือชนบท, มีมุมมองแคบ / คนต่างจังหวัด" },
+    { id: 343, numInPage: 45, cat: "page_9", catName: "หน้า 9", en: "Pointless", pos: "adj.", th: "ไร้จุดหมาย, ไร้ประโยชน์" },
+    { id: 344, numInPage: 46, cat: "page_9", catName: "หน้า 9", en: "Degrading", pos: "adj.", th: "ทำให้เสื่อมเสียศักดิ์ศรี, ดูหมิ่น" },
+    { id: 345, numInPage: 47, cat: "page_9", catName: "หน้า 9", en: "Ignorant", pos: "adj.", th: "ไม่รู้, ขาดความรู้, เขลา" },
+    { id: 346, numInPage: 48, cat: "page_9", catName: "หน้า 9", en: "Apathetic", pos: "adj.", th: "เฉยเมย, ไม่สนใจ, ไม่กระตือรือร้น" },
+    { id: 347, numInPage: 49, cat: "page_9", catName: "หน้า 9", en: "Disinterested", pos: "adj.", th: "เป็นกลาง, ไม่มีส่วนได้ส่วนเสีย" },
+    { id: 348, numInPage: 50, cat: "page_9", catName: "หน้า 9", en: "Passionate", pos: "adj.", th: "มีความหลงใหล, กระตือรือร้นอย่างมาก" },
+    { id: 349, numInPage: 51, cat: "page_9", catName: "หน้า 9", en: "Minuscule", pos: "adj.", th: "เล็กจิ๋ว, เล็กน้อยมาก" },
+    { id: 350, numInPage: 52, cat: "page_9", catName: "หน้า 9", en: "Precede", pos: "v.", th: "มาก่อน, นำหน้า" },
+    { id: 351, numInPage: 53, cat: "page_9", catName: "หน้า 9", en: "Appalling", pos: "adj.", th: "น่าตกใจ, เลวร้ายอย่างยิ่ง" },
+    { id: 352, numInPage: 54, cat: "page_9", catName: "หน้า 9", en: "Amicable", pos: "adj.", th: "เป็นมิตร, ฉันมิตร" },
+    { id: 353, numInPage: 55, cat: "page_9", catName: "หน้า 9", en: "Abridge", pos: "v.", th: "ย่อความ, ตัดทอนให้สั้นลง" },
+    { id: 354, numInPage: 56, cat: "page_9", catName: "หน้า 9", en: "Accord", pos: "n./v.", th: "ข้อตกลง, ความสอดคล้อง / มอบให้, เห็นพ้อง" },
+    { id: 355, numInPage: 57, cat: "page_9", catName: "หน้า 9", en: "Refine", pos: "v.", th: "กลั่นให้บริสุทธิ์, ปรับปรุงให้ดีขึ้น, ขัดเกลา" },
+    { id: 356, numInPage: 58, cat: "page_9", catName: "หน้า 9", en: "Industrious", pos: "adj.", th: "ขยันขันแข็ง, อุตสาหะ" },
+    { id: 357, numInPage: 59, cat: "page_9", catName: "หน้า 9", en: "Perpetual", pos: "adj.", th: "ต่อเนื่องไม่สิ้นสุด, ถาวร" },
+    { id: 358, numInPage: 60, cat: "page_9", catName: "หน้า 9", en: "Priceless", pos: "adj.", th: "ล้ำค่า, ประเมินค่าไม่ได้" },
+    { id: 359, numInPage: 61, cat: "page_9", catName: "หน้า 9", en: "Medical personnel", pos: "n.", th: "บุคลากรทางการแพทย์" },
+    { id: 360, numInPage: 62, cat: "page_9", catName: "หน้า 9", en: "Catalog", pos: "n./v.", th: "บัญชีรายการ, แค็ตตาล็อก / จัดทำรายการ" },
+    { id: 361, numInPage: 63, cat: "page_9", catName: "หน้า 9", en: "Collection", pos: "n.", th: "ของสะสม, ชุดรวบรวม, การรวบรวม" },
+    { id: 362, numInPage: 64, cat: "page_9", catName: "หน้า 9", en: "Dire", pos: "adj.", th: "ร้ายแรงมาก, วิกฤต, น่ากลัว" },
+    { id: 363, numInPage: 65, cat: "page_9", catName: "หน้า 9", en: "Recurrent", pos: "adj.", th: "เกิดขึ้นซ้ำ ๆ, กลับมาเกิดอีก" },
+    { id: 364, numInPage: 66, cat: "page_9", catName: "หน้า 9", en: "Extraordinary", pos: "adj.", th: "พิเศษ, ไม่ธรรมดา, ยอดเยี่ยม" },
+    { id: 365, numInPage: 67, cat: "page_9", catName: "หน้า 9", en: "Differentiate", pos: "v.", th: "แยกแยะ, ทำให้แตกต่าง" },
+    { id: 366, numInPage: 68, cat: "page_9", catName: "หน้า 9", en: "Diversified", pos: "adj.", th: "หลากหลาย, กระจายความเสี่ยง" },
+    { id: 367, numInPage: 69, cat: "page_9", catName: "หน้า 9", en: "Bulk", pos: "n.", th: "ปริมาณมาก, ส่วนใหญ่, ขนาดใหญ่" },
+    { id: 368, numInPage: 70, cat: "page_9", catName: "หน้า 9", en: "Majority", pos: "n.", th: "คนส่วนใหญ่, เสียงข้างมาก" },
+    { id: 369, numInPage: 71, cat: "page_9", catName: "หน้า 9", en: "Smallpox", pos: "n.", th: "โรคฝีดาษ" },
+    { id: 370, numInPage: 72, cat: "page_9", catName: "หน้า 9", en: "Speculators", pos: "n.", th: "นักเก็งกำไร, ผู้คาดการณ์" },
+    { id: 371, numInPage: 73, cat: "page_9", catName: "หน้า 9", en: "Resume", pos: "v./n.", th: "เริ่มดำเนินต่อ, กลับมาทำต่อ / ประวัติย่อ" },
+    { id: 372, numInPage: 74, cat: "page_9", catName: "หน้า 9", en: "Smog", pos: "n.", th: "หมอกควัน" },
+    { id: 373, numInPage: 75, cat: "page_9", catName: "หน้า 9", en: "Smoggy", pos: "adj.", th: "เต็มไปด้วยหมอกควัน" },
+    { id: 374, numInPage: 76, cat: "page_9", catName: "หน้า 9", en: "Tiresome", pos: "adj.", th: "น่าเบื่อหน่าย, ทำให้เหน็ดเหนื่อย" },
+    { id: 375, numInPage: 77, cat: "page_9", catName: "หน้า 9", en: "Reach new intensity", pos: "phrase / expression", th: "ทวีความรุนแรงขึ้นไปอีกระดับ" },
+    { id: 376, numInPage: 78, cat: "page_9", catName: "หน้า 9", en: "Doom", pos: "n./v.", th: "ความพินาศ, ชะตากรรมที่เลวร้าย / ทำให้ถึงจุดจบ" },
+    { id: 377, numInPage: 79, cat: "page_9", catName: "หน้า 9", en: "Variation", pos: "n.", th: "ความแตกต่าง, ความแปรผัน, ความหลากหลาย" },
+    { id: 378, numInPage: 80, cat: "page_9", catName: "หน้า 9", en: "Artifact", pos: "n.", th: "โบราณวัตถุ, สิ่งประดิษฐ์, วัตถุที่มนุษย์สร้างขึ้น" },
+    { id: 379, numInPage: 81, cat: "page_9", catName: "หน้า 9", en: "Unrestrained", pos: "adj.", th: "ไร้การควบคุม, ไม่ถูกยับยั้ง" },
+    { id: 380, numInPage: 82, cat: "page_9", catName: "หน้า 9", en: "Fusion", pos: "n.", th: "การหลอมรวม, การผสมผสาน" },
+    { id: 381, numInPage: 83, cat: "page_9", catName: "หน้า 9", en: "Remarkably", pos: "adv.", th: "อย่างน่าทึ่ง, อย่างโดดเด่น" },
+    { id: 382, numInPage: 84, cat: "page_9", catName: "หน้า 9", en: "Strikingly", pos: "adv.", th: "อย่างสะดุดตา, อย่างเห็นได้ชัด" },
+    { id: 383, numInPage: 85, cat: "page_9", catName: "หน้า 9", en: "Alignment", pos: "n.", th: "การจัดแนว, การปรับให้สอดคล้อง, การเป็นแนวร่วม" },
+    { id: 384, numInPage: 86, cat: "page_9", catName: "หน้า 9", en: "Irritated", pos: "adj.", th: "หงุดหงิด, รำคาญ" },
+    { id: 385, numInPage: 87, cat: "page_9", catName: "หน้า 9", en: "Exasperated", pos: "adj.", th: "หงุดหงิดอย่างมาก, เหลืออด" },
+    { id: 386, numInPage: 88, cat: "page_9", catName: "หน้า 9", en: "Embittered", pos: "adj.", th: "ขมขื่นใจ, เจ็บแค้น" },
+    { id: 387, numInPage: 89, cat: "page_9", catName: "หน้า 9", en: "Amusing", pos: "adj.", th: "น่าขบขัน, สนุกสนาน" },
+    { id: 388, numInPage: 90, cat: "page_9", catName: "หน้า 9", en: "Unintelligible", pos: "adj.", th: "ฟังหรืออ่านไม่เข้าใจ, ไม่สามารถเข้าใจได้" },
+    { id: 389, numInPage: 91, cat: "page_9", catName: "หน้า 9", en: "Be devised", pos: "phrase / expression", th: "ถูกคิดค้นขึ้น, ถูกออกแบบขึ้น" },
+    { id: 390, numInPage: 92, cat: "page_9", catName: "หน้า 9", en: "Concurrently", pos: "adv.", th: "พร้อมกัน, ในเวลาเดียวกัน" },
+    { id: 391, numInPage: 93, cat: "page_9", catName: "หน้า 9", en: "Simultaneously", pos: "adv.", th: "พร้อมกัน, ในเวลาเดียวกัน" },
+    { id: 392, numInPage: 94, cat: "page_9", catName: "หน้า 9", en: "Ameliorate", pos: "v.", th: "ทำให้ดีขึ้น, บรรเทา" },
+    { id: 393, numInPage: 95, cat: "page_9", catName: "หน้า 9", en: "Pressing", pos: "adj.", th: "เร่งด่วน, จำเป็นต้องได้รับการแก้ไขทันที" },
+    { id: 394, numInPage: 96, cat: "page_9", catName: "หน้า 9", en: "Amateurs", pos: "n.", th: "มือสมัครเล่น" },
+    { id: 395, numInPage: 97, cat: "page_9", catName: "หน้า 9", en: "Deed", pos: "n.", th: "การกระทำ, โฉนดหรือเอกสารสิทธิ์" },
+    { id: 396, numInPage: 98, cat: "page_9", catName: "หน้า 9", en: "Prevail", pos: "v.", th: "มีชัย, มีอิทธิพลเหนือกว่า, แพร่หลาย" },
+    { id: 397, numInPage: 99, cat: "page_9", catName: "หน้า 9", en: "Prevailed", pos: "v.", th: "มีชัย, เป็นที่แพร่หลาย, มีอำนาจเหนือกว่า" },
+    { id: 398, numInPage: 100, cat: "page_9", catName: "หน้า 9", en: "Predominant", pos: "adj.", th: "เด่นชัด, มีอิทธิพลมากที่สุด, เป็นส่วนใหญ่" },
+    { id: 399, numInPage: 101, cat: "page_9", catName: "หน้า 9", en: "Shoddy", pos: "adj.", th: "คุณภาพต่ำ, ทำอย่างลวก ๆ" },
+    { id: 400, numInPage: 102, cat: "page_9", catName: "หน้า 9", en: "Smuggled", pos: "v./adj.", th: "ลักลอบนำเข้า, ลักลอบส่งออก" },
+    { id: 401, numInPage: 1, cat: "page_10", catName: "หน้า 10", en: "Make it ideal for", pos: "phrase / expression", th: "ทำให้เหมาะสมอย่างยิ่งสำหรับ..." },
+    { id: 402, numInPage: 2, cat: "page_10", catName: "หน้า 10", en: "Incubation", pos: "n.", th: "การฟักตัว, ระยะฟักตัวของเชื้อโรค" },
+    { id: 403, numInPage: 3, cat: "page_10", catName: "หน้า 10", en: "Coral reef", pos: "n.", th: "แนวปะการัง" },
+    { id: 404, numInPage: 4, cat: "page_10", catName: "หน้า 10", en: "Propel", pos: "v.", th: "ผลักดัน, ขับเคลื่อน, ทำให้เคลื่อนที่ไปข้างหน้า" },
+    { id: 405, numInPage: 5, cat: "page_10", catName: "หน้า 10", en: "Coated", pos: "adj.", th: "ถูกเคลือบ, มีสิ่งปกคลุม" },
+    { id: 406, numInPage: 6, cat: "page_10", catName: "หน้า 10", en: "Clogged", pos: "adj.", th: "อุดตัน, ตัน" },
+    { id: 407, numInPage: 7, cat: "page_10", catName: "หน้า 10", en: "Mammoth", pos: "adj./n.", th: "ใหญ่โตมโหฬาร / ช้างแมมมอธ" },
+    { id: 408, numInPage: 8, cat: "page_10", catName: "หน้า 10", en: "Gigantic", pos: "adj.", th: "ใหญ่มหึมา" },
+    { id: 409, numInPage: 9, cat: "page_10", catName: "หน้า 10", en: "Rudimentary", pos: "adj.", th: "ขั้นพื้นฐาน, เบื้องต้น, ยังไม่พัฒนาเต็มที่" },
+    { id: 410, numInPage: 10, cat: "page_10", catName: "หน้า 10", en: "Implicated in", pos: "phrase", th: "มีส่วนพัวพันกับ, ถูกกล่าวหาว่าเกี่ยวข้องกับ" },
+    { id: 411, numInPage: 11, cat: "page_10", catName: "หน้า 10", en: "Afflicted with", pos: "phrase", th: "ได้รับความทุกข์ทรมานจาก, เจ็บป่วยด้วย" },
+    { id: 412, numInPage: 12, cat: "page_10", catName: "หน้า 10", en: "Be plagued by", pos: "phrase", th: "ถูกก่อกวนหรือประสบปัญหาจาก..." },
+    { id: 413, numInPage: 13, cat: "page_10", catName: "หน้า 10", en: "Jointly", pos: "adv.", th: "ร่วมกัน, โดยความร่วมมือกัน" },
+    { id: 414, numInPage: 14, cat: "page_10", catName: "หน้า 10", en: "Mutually", pos: "adv.", th: "ซึ่งกันและกัน, ร่วมกัน" },
+    { id: 415, numInPage: 15, cat: "page_10", catName: "หน้า 10", en: "Affectionate", pos: "adj.", th: "แสดงความรัก, อ่อนโยน, เป็นที่รักใคร่" },
+    { id: 416, numInPage: 16, cat: "page_10", catName: "หน้า 10", en: "Gregarious", pos: "adj.", th: "ชอบเข้าสังคม, ชอบอยู่รวมกันเป็นกลุ่ม" },
+    { id: 417, numInPage: 17, cat: "page_10", catName: "หน้า 10", en: "Sociable", pos: "adj.", th: "เข้ากับคนง่าย, ชอบเข้าสังคม" },
+    { id: 418, numInPage: 18, cat: "page_10", catName: "หน้า 10", en: "Signet", pos: "n.", th: "ตราประทับขนาดเล็ก, แหวนตราประทับ" },
+    { id: 419, numInPage: 19, cat: "page_10", catName: "หน้า 10", en: "Authenticate", pos: "v.", th: "รับรองความถูกต้อง, พิสูจน์ว่าเป็นของแท้" },
+    { id: 420, numInPage: 20, cat: "page_10", catName: "หน้า 10", en: "Earmark", pos: "v./n.", th: "กันเงินไว้สำหรับวัตถุประสงค์เฉพาะ, กำหนดไว้โดยเฉพาะ" },
+    { id: 421, numInPage: 21, cat: "page_10", catName: "หน้า 10", en: "Racial", pos: "adj.", th: "เกี่ยวกับเชื้อชาติ" },
+    { id: 422, numInPage: 22, cat: "page_10", catName: "หน้า 10", en: "Neighboring", pos: "adj.", th: "ที่อยู่ใกล้เคียง, ประเทศหรือพื้นที่เพื่อนบ้าน" },
+    { id: 423, numInPage: 23, cat: "page_10", catName: "หน้า 10", en: "Religious gathering", pos: "n.", th: "การรวมตัวกันทางศาสนา" },
+    { id: 424, numInPage: 24, cat: "page_10", catName: "หน้า 10", en: "Clamorous", pos: "adj.", th: "อึกทึก, ส่งเสียงดังวุ่นวาย" },
+    { id: 425, numInPage: 25, cat: "page_10", catName: "หน้า 10", en: "Noisy", pos: "adj.", th: "มีเสียงดัง, อึกทึก" },
+    { id: 426, numInPage: 26, cat: "page_10", catName: "หน้า 10", en: "Loud", pos: "adj./adv.", th: "ดัง, เสียงดัง" },
+    { id: 427, numInPage: 27, cat: "page_10", catName: "หน้า 10", en: "Backboned", pos: "adj.", th: "มีกระดูกสันหลัง" },
+    { id: 428, numInPage: 28, cat: "page_10", catName: "หน้า 10", en: "Variation", pos: "n.", th: "ความแตกต่าง, ความหลากหลาย, ความแปรผัน" },
+    { id: 429, numInPage: 29, cat: "page_10", catName: "หน้า 10", en: "Glean", pos: "v.", th: "รวบรวมข้อมูลทีละเล็กทีละน้อย, เก็บเกี่ยว" },
+    { id: 430, numInPage: 30, cat: "page_10", catName: "หน้า 10", en: "Fraternity", pos: "n.", th: "สมาคม, ภราดรภาพ, กลุ่มพี่น้อง" },
+    { id: 431, numInPage: 31, cat: "page_10", catName: "หน้า 10", en: "Syndicate", pos: "n.", th: "กลุ่มองค์กร, สมาคม, กลุ่มธุรกิจ" },
+    { id: 432, numInPage: 32, cat: "page_10", catName: "หน้า 10", en: "Alliance", pos: "n.", th: "พันธมิตร, การรวมตัวเป็นแนวร่วม" },
+    { id: 433, numInPage: 33, cat: "page_10", catName: "หน้า 10", en: "Dormant", pos: "adj.", th: "สงบนิ่ง, แฝงตัวอยู่, ยังไม่ทำงาน" },
+    { id: 434, numInPage: 34, cat: "page_10", catName: "หน้า 10", en: "Lay inactive", pos: "phrase / expression", th: "อยู่ในสภาพไม่เคลื่อนไหวหรือไม่ทำงาน" },
+    { id: 435, numInPage: 35, cat: "page_10", catName: "หน้า 10", en: "Notion", pos: "n.", th: "ความคิด, แนวคิด, ความเชื่อ" },
+    { id: 436, numInPage: 36, cat: "page_10", catName: "หน้า 10", en: "Dilapidation", pos: "n.", th: "สภาพทรุดโทรม, ความผุพัง" },
+    { id: 437, numInPage: 37, cat: "page_10", catName: "หน้า 10", en: "Decay", pos: "n./v.", th: "ความเสื่อมโทรม, การเน่าเปื่อย / เสื่อมสลาย" },
+    { id: 438, numInPage: 38, cat: "page_10", catName: "หน้า 10", en: "Retard", pos: "v.", th: "ทำให้ช้าลง, ชะลอ, หน่วงเหนี่ยว" },
+    { id: 439, numInPage: 39, cat: "page_10", catName: "หน้า 10", en: "Setback", pos: "n.", th: "อุปสรรค, ความล้มเหลวที่ทำให้ล่าช้า" },
+    { id: 440, numInPage: 40, cat: "page_10", catName: "หน้า 10", en: "Incessant", pos: "adj.", th: "ไม่หยุดหย่อน, ต่อเนื่องไม่ขาดสาย" },
+    { id: 441, numInPage: 41, cat: "page_10", catName: "หน้า 10", en: "Precarious", pos: "adj.", th: "ไม่มั่นคง, หมิ่นเหม่, ไม่ปลอดภัย" },
+    { id: 442, numInPage: 42, cat: "page_10", catName: "หน้า 10", en: "Marked", pos: "adj.", th: "ชัดเจน, เด่นชัด, เห็นได้ชัด" },
+    { id: 443, numInPage: 43, cat: "page_10", catName: "หน้า 10", en: "Pronounced", pos: "adj.", th: "เด่นชัด, ชัดเจนมาก" },
+    { id: 444, numInPage: 44, cat: "page_10", catName: "หน้า 10", en: "Behold", pos: "v.", th: "มองดู, จ้องมอง (มักใช้ในภาษาเชิงวรรณกรรม)" },
+    { id: 445, numInPage: 45, cat: "page_10", catName: "หน้า 10", en: "Induce", pos: "v.", th: "ทำให้เกิด, ชักนำ, กระตุ้น" },
+    { id: 446, numInPage: 46, cat: "page_10", catName: "หน้า 10", en: "Deluge", pos: "n./v.", th: "น้ำท่วมใหญ่, ปริมาณที่หลั่งไหลเข้ามามหาศาล" },
+    { id: 447, numInPage: 47, cat: "page_10", catName: "หน้า 10", en: "Liberty", pos: "n.", th: "อิสรภาพ, เสรีภาพ" },
+    { id: 448, numInPage: 48, cat: "page_10", catName: "หน้า 10", en: "Errand", pos: "n.", th: "ธุระ, การออกไปทำธุระสั้น ๆ" },
+    { id: 449, numInPage: 49, cat: "page_10", catName: "หน้า 10", en: "Apologetic", pos: "adj.", th: "รู้สึกผิด, แสดงความขอโทษ" },
+    { id: 450, numInPage: 50, cat: "page_10", catName: "หน้า 10", en: "Enigmatic", pos: "adj.", th: "ลึกลับ, เป็นปริศนา" },
+    { id: 451, numInPage: 51, cat: "page_10", catName: "หน้า 10", en: "Mysterious", pos: "adj.", th: "ลึกลับ, ยากที่จะเข้าใจ" },
+    { id: 452, numInPage: 52, cat: "page_10", catName: "หน้า 10", en: "Enclose", pos: "v.", th: "ล้อมรอบ, แนบเอกสารมาด้วย, บรรจุไว้ภายใน" },
+    { id: 453, numInPage: 53, cat: "page_10", catName: "หน้า 10", en: "Barren", pos: "adj.", th: "แห้งแล้ง, ไม่อุดมสมบูรณ์, ไม่สามารถให้ผลผลิตได้" },
+    { id: 454, numInPage: 54, cat: "page_10", catName: "หน้า 10", en: "Lifeless", pos: "adj.", th: "ไม่มีชีวิตชีวา, ไร้ชีวิต, เงียบเหงา" },
+    { id: 455, numInPage: 55, cat: "page_10", catName: "หน้า 10", en: "Gauge", pos: "v./n.", th: "ประเมิน, วัดระดับ / เครื่องวัด" },
+    { id: 456, numInPage: 56, cat: "page_10", catName: "หน้า 10", en: "Motionless", pos: "adj.", th: "อยู่นิ่ง, ไม่เคลื่อนไหว" },
+    { id: 457, numInPage: 57, cat: "page_10", catName: "หน้า 10", en: "Dispersal", pos: "n.", th: "การกระจายตัว, การแพร่กระจาย" },
+    { id: 458, numInPage: 58, cat: "page_10", catName: "หน้า 10", en: "Inbreeding", pos: "n.", th: "การผสมพันธุ์ระหว่างสิ่งมีชีวิตที่มีความเกี่ยวข้องทางพันธุกรรมใกล้ชิดกัน" },
+    { id: 459, numInPage: 59, cat: "page_10", catName: "หน้า 10", en: "Essentially", pos: "adv.", th: "โดยพื้นฐานแล้ว, โดยสาระสำคัญ" },
+    { id: 460, numInPage: 60, cat: "page_10", catName: "หน้า 10", en: "Heredity", pos: "n.", th: "พันธุกรรม, การถ่ายทอดลักษณะทางพันธุกรรม" },
+    { id: 461, numInPage: 61, cat: "page_10", catName: "หน้า 10", en: "Symbiotically", pos: "adv.", th: "ในลักษณะพึ่งพาอาศัยซึ่งกันและกัน" },
+    { id: 462, numInPage: 62, cat: "page_10", catName: "หน้า 10", en: "Demoralize", pos: "v.", th: "บั่นทอนขวัญกำลังใจ, ทำให้หมดกำลังใจ" },
+    { id: 463, numInPage: 63, cat: "page_10", catName: "หน้า 10", en: "Dishearten", pos: "v.", th: "ทำให้ท้อแท้, ทำให้หมดกำลังใจ" },
+    { id: 464, numInPage: 64, cat: "page_10", catName: "หน้า 10", en: "Persecute", pos: "v.", th: "ข่มเหงรังแก, กดขี่, ประหัตประหาร" },
+    { id: 465, numInPage: 65, cat: "page_10", catName: "หน้า 10", en: "Offspring", pos: "n.", th: "ลูกหลาน, ลูก, ทายาท" },
+    { id: 466, numInPage: 66, cat: "page_10", catName: "หน้า 10", en: "Progeny", pos: "n.", th: "ลูกหลาน, ผู้สืบเชื้อสาย" },
+    { id: 467, numInPage: 67, cat: "page_10", catName: "หน้า 10", en: "Explicit", pos: "adj.", th: "ชัดเจน, ตรงไปตรงมา, ระบุไว้อย่างชัดแจ้ง" },
+    { id: 468, numInPage: 68, cat: "page_10", catName: "หน้า 10", en: "Distasteful", pos: "adj.", th: "ไม่น่าพึงพอใจ, น่ารังเกียจ" },
+    { id: 469, numInPage: 69, cat: "page_10", catName: "หน้า 10", en: "Erroneous", pos: "adj.", th: "ผิดพลาด, ไม่ถูกต้อง, คลาดเคลื่อน" },
+    { id: 470, numInPage: 70, cat: "page_10", catName: "หน้า 10", en: "Virtually", pos: "adv.", th: "แทบจะ, เกือบทั้งหมด, ในทางปฏิบัติ" },
+    { id: 471, numInPage: 71, cat: "page_10", catName: "หน้า 10", en: "Mythical", pos: "adj.", th: "เกี่ยวกับตำนาน, ไม่มีอยู่จริงตามความเชื่อ" },
+    { id: 472, numInPage: 72, cat: "page_10", catName: "หน้า 10", en: "Imaginary", pos: "adj.", th: "ในจินตนาการ, ไม่มีอยู่จริง" },
+    { id: 473, numInPage: 73, cat: "page_10", catName: "หน้า 10", en: "Emancipation", pos: "n.", th: "การปลดปล่อยให้เป็นอิสระ, การเลิกทาส" },
+    { id: 474, numInPage: 74, cat: "page_10", catName: "หน้า 10", en: "From place to place", pos: "phrase / expression", th: "จากที่หนึ่งไปยังอีกที่หนึ่ง" },
+    { id: 475, numInPage: 75, cat: "page_10", catName: "หน้า 10", en: "Haul", pos: "v./n.", th: "ลาก, ขนย้าย / ปริมาณสิ่งของที่ขนส่ง" },
+    { id: 476, numInPage: 76, cat: "page_10", catName: "หน้า 10", en: "Tame", pos: "adj./v.", th: "เชื่อง / ทำให้เชื่อง, ทำให้เชื่องลง" },
+    { id: 477, numInPage: 77, cat: "page_10", catName: "หน้า 10", en: "Stern", pos: "adj.", th: "เข้มงวด, เคร่งขรึม, จริงจัง" },
+    { id: 478, numInPage: 78, cat: "page_10", catName: "หน้า 10", en: "Disciplinary", pos: "adj.", th: "เกี่ยวกับระเบียบวินัย, เกี่ยวกับการลงโทษทางวินัย" },
+    { id: 479, numInPage: 79, cat: "page_10", catName: "หน้า 10", en: "Maneuver", pos: "v./n.", th: "เคลื่อนย้ายหรือควบคุมทิศทางอย่างชำนาญ / กลยุทธ์" },
+    { id: 480, numInPage: 80, cat: "page_10", catName: "หน้า 10", en: "Entreat", pos: "v.", th: "วิงวอน, ขอร้องอย่างจริงจัง" },
+    { id: 481, numInPage: 81, cat: "page_10", catName: "หน้า 10", en: "Urge", pos: "v./n.", th: "กระตุ้น, เร่งเร้า, กระตือรือร้นที่จะทำ / แรงกระตุ้น" },
+    { id: 482, numInPage: 82, cat: "page_10", catName: "หน้า 10", en: "Precedence", pos: "n.", th: "การมาก่อน, ลำดับความสำคัญ" },
+    { id: 483, numInPage: 83, cat: "page_10", catName: "หน้า 10", en: "Implant", pos: "v.", th: "ฝังลงไป, ปลูกฝังความคิด" },
+    { id: 484, numInPage: 84, cat: "page_10", catName: "หน้า 10", en: "Aberrant", pos: "adj.", th: "ผิดปกติ, เบี่ยงเบนจากมาตรฐาน" },
+    { id: 485, numInPage: 85, cat: "page_10", catName: "หน้า 10", en: "Humankind", pos: "n.", th: "มนุษยชาติ" },
+    { id: 486, numInPage: 86, cat: "page_10", catName: "หน้า 10", en: "Incomprehensible", pos: "adj.", th: "ยากเกินกว่าจะเข้าใจ, ไม่สามารถเข้าใจได้" },
+    { id: 487, numInPage: 87, cat: "page_10", catName: "หน้า 10", en: "Indelible", pos: "adj.", th: "ลบไม่ออก, ฝังแน่นในความทรงจำ" },
+    { id: 488, numInPage: 88, cat: "page_10", catName: "หน้า 10", en: "Permanent", pos: "adj.", th: "ถาวร, คงอยู่ตลอดไป" },
+    { id: 489, numInPage: 89, cat: "page_10", catName: "หน้า 10", en: "Deep-rooted", pos: "adj.", th: "ฝังรากลึก, หยั่งรากลึก" },
+    { id: 490, numInPage: 90, cat: "page_10", catName: "หน้า 10", en: "Inquisitive", pos: "adj.", th: "อยากรู้อยากเห็น, ช่างซักถาม" },
+    { id: 491, numInPage: 91, cat: "page_10", catName: "หน้า 10", en: "Compact", pos: "adj./n./v.", th: "กะทัดรัด, อัดแน่น / ข้อตกลง / บีบอัด" },
+    { id: 492, numInPage: 92, cat: "page_10", catName: "หน้า 10", en: "Lethargic", pos: "adj.", th: "เฉื่อยชา, อ่อนเพลีย" },
+    { id: 493, numInPage: 93, cat: "page_10", catName: "หน้า 10", en: "Tardy", pos: "adj.", th: "ล่าช้า, มาสาย" },
+    { id: 494, numInPage: 94, cat: "page_10", catName: "หน้า 10", en: "Sluggish", pos: "adj.", th: "เชื่องช้า, เฉื่อยชา" },
+    { id: 495, numInPage: 95, cat: "page_10", catName: "หน้า 10", en: "Cordial", pos: "adj.", th: "เป็นมิตร, อบอุ่น, จริงใจ" },
+    { id: 496, numInPage: 96, cat: "page_10", catName: "หน้า 10", en: "Amicable", pos: "adj.", th: "เป็นมิตร, ฉันมิตร" },
+    { id: 497, numInPage: 97, cat: "page_10", catName: "หน้า 10", en: "Consult", pos: "v.", th: "ปรึกษา, ขอคำแนะนำ" },
+    { id: 498, numInPage: 98, cat: "page_10", catName: "หน้า 10", en: "Confer", pos: "v.", th: "ปรึกษาหารือ, ประชุมหารือ / มอบให้" },
+    { id: 499, numInPage: 1, cat: "page_11", catName: "หน้า 11", en: "Utilize", pos: "v.", th: "ใช้ประโยชน์, นำมาใช้" },
+    { id: 500, numInPage: 2, cat: "page_11", catName: "หน้า 11", en: "Equilibrium", pos: "n.", th: "ความสมดุล, สภาวะสมดุล" },
+    { id: 501, numInPage: 3, cat: "page_11", catName: "หน้า 11", en: "Balance", pos: "n./v.", th: "ความสมดุล / ทำให้สมดุล" },
+    { id: 502, numInPage: 4, cat: "page_11", catName: "หน้า 11", en: "Underrated", pos: "adj.", th: "ถูกประเมินค่าต่ำกว่าความเป็นจริง, ได้รับการยกย่องน้อยเกินไป" },
+    { id: 503, numInPage: 5, cat: "page_11", catName: "หน้า 11", en: "Cutback", pos: "n.", th: "การลดลง, การตัดทอนงบประมาณหรือจำนวนบุคลากร" },
+    { id: 504, numInPage: 6, cat: "page_11", catName: "หน้า 11", en: "Pay off", pos: "phrasal verb", th: "ชำระหนี้จนหมด, ให้ผลตอบแทนคุ้มค่า" },
+    { id: 505, numInPage: 7, cat: "page_11", catName: "หน้า 11", en: "Breakdown", pos: "n.", th: "การพังทลาย, การเสียสติ, การแจกแจงรายละเอียด, ความล้มเหลว" },
+    { id: 506, numInPage: 8, cat: "page_11", catName: "หน้า 11", en: "Drowsiness", pos: "n.", th: "อาการง่วงนอน, ความง่วงซึม" },
+    { id: 507, numInPage: 9, cat: "page_11", catName: "หน้า 11", en: "Ruthlessly", pos: "adv.", th: "อย่างโหดร้าย, อย่างไร้ความปรานี" },
+    { id: 508, numInPage: 10, cat: "page_11", catName: "หน้า 11", en: "Unmercifully", pos: "adv.", th: "อย่างไร้ความเมตตา, อย่างโหดเหี้ยม" },
+    { id: 509, numInPage: 11, cat: "page_11", catName: "หน้า 11", en: "Agitation", pos: "n.", th: "ความกระวนกระวาย, ความปั่นป่วน, การปลุกปั่น" },
+    { id: 510, numInPage: 12, cat: "page_11", catName: "หน้า 11", en: "Concentrated", pos: "adj.", th: "เข้มข้น, หนาแน่น, มีสมาธิจดจ่อ" },
+    { id: 511, numInPage: 13, cat: "page_11", catName: "หน้า 11", en: "Settlement", pos: "n.", th: "การตั้งถิ่นฐาน, ชุมชน, การตกลงยอมความ" },
+    { id: 512, numInPage: 14, cat: "page_11", catName: "หน้า 11", en: "Tenements", pos: "n.", th: "อาคารห้องเช่า, อาคารที่พักอาศัยเก่า ๆ ซึ่งมักมีสภาพแออัด" },
+    { id: 513, numInPage: 15, cat: "page_11", catName: "หน้า 11", en: "Illustrate", pos: "v.", th: "อธิบายด้วยภาพ, ยกตัวอย่างประกอบ" },
+    { id: 514, numInPage: 16, cat: "page_11", catName: "หน้า 11", en: "Show", pos: "v./n.", th: "แสดงให้เห็น, นำเสนอ / การแสดง" },
+    { id: 515, numInPage: 17, cat: "page_11", catName: "หน้า 11", en: "Depict", pos: "v.", th: "พรรณนา, วาดภาพ, แสดงให้เห็น" },
+    { id: 516, numInPage: 18, cat: "page_11", catName: "หน้า 11", en: "Poorly", pos: "adv.", th: "อย่างไม่ดี, อย่างไม่มีประสิทธิภาพ" },
+    { id: 517, numInPage: 19, cat: "page_11", catName: "หน้า 11", en: "Enrichment", pos: "n.", th: "การเพิ่มคุณค่า, การทำให้สมบูรณ์หรือมีคุณภาพมากขึ้น" },
+    { id: 518, numInPage: 20, cat: "page_11", catName: "หน้า 11", en: "Embellish", pos: "v.", th: "ประดับตกแต่ง, เพิ่มรายละเอียดให้สวยงาม" },
+    { id: 519, numInPage: 21, cat: "page_11", catName: "หน้า 11", en: "Adorn", pos: "v.", th: "ประดับ, ตกแต่ง" },
+    { id: 520, numInPage: 22, cat: "page_11", catName: "หน้า 11", en: "Decorate", pos: "v.", th: "ตกแต่ง, ประดับประดา" },
+    { id: 521, numInPage: 23, cat: "page_11", catName: "หน้า 11", en: "Embroidered", pos: "adj./v.", th: "ปักลวดลาย, ถูกปักด้วยด้าย" },
+    { id: 522, numInPage: 24, cat: "page_11", catName: "หน้า 11", en: "Sprinkled", pos: "adj./v.", th: "ถูกโรย, ถูกโปรย, ถูกประพรม" },
+    { id: 523, numInPage: 25, cat: "page_11", catName: "หน้า 11", en: "In the broad sense", pos: "phrase / expression", th: "ในความหมายอย่างกว้าง, ในภาพรวม" },
+    { id: 524, numInPage: 26, cat: "page_11", catName: "หน้า 11", en: "Longevity", pos: "n.", th: "อายุยืน, การมีอายุยืนยาว" },
+    { id: 525, numInPage: 27, cat: "page_11", catName: "หน้า 11", en: "Lifespan", pos: "n.", th: "ช่วงอายุขัย, ระยะเวลาที่มีชีวิตอยู่" },
+    { id: 526, numInPage: 28, cat: "page_11", catName: "หน้า 11", en: "Negligible", pos: "adj.", th: "เล็กน้อยมากจนแทบไม่มีความสำคัญ" },
+    { id: 527, numInPage: 29, cat: "page_11", catName: "หน้า 11", en: "Undetermined", pos: "adj.", th: "ยังไม่ถูกกำหนด, ยังไม่แน่ชัด" },
+    { id: 528, numInPage: 30, cat: "page_11", catName: "หน้า 11", en: "Indisputable", pos: "adj.", th: "ไม่อาจโต้แย้งได้, ปฏิเสธไม่ได้" },
+    { id: 529, numInPage: 31, cat: "page_11", catName: "หน้า 11", en: "Vertigo", pos: "n.", th: "อาการเวียนศีรษะบ้านหมุน" },
+    { id: 530, numInPage: 32, cat: "page_11", catName: "หน้า 11", en: "Deliberate", pos: "adj./v.", th: "ตั้งใจ, จงใจ / ไตร่ตรองอย่างรอบคอบ" },
+    { id: 531, numInPage: 33, cat: "page_11", catName: "หน้า 11", en: "Topography", pos: "n.", th: "ลักษณะภูมิประเทศ, สภาพพื้นผิวของพื้นที่" },
+    { id: 532, numInPage: 34, cat: "page_11", catName: "หน้า 11", en: "Extinguish", pos: "v.", th: "ดับไฟ, ทำให้ดับสูญ" },
+    { id: 533, numInPage: 35, cat: "page_11", catName: "หน้า 11", en: "Quench", pos: "v.", th: "ดับไฟ, ดับกระหาย, ระงับความต้องการ" },
+    { id: 534, numInPage: 36, cat: "page_11", catName: "หน้า 11", en: "Judgment", pos: "n.", th: "การตัดสิน, วิจารณญาณ, การใช้ดุลยพินิจ" },
+    { id: 535, numInPage: 37, cat: "page_11", catName: "หน้า 11", en: "Recede", pos: "v.", th: "ถอยห่าง, ลดลง, ถอยร่น" },
+    { id: 536, numInPage: 38, cat: "page_11", catName: "หน้า 11", en: "Dissolve", pos: "v.", th: "ละลาย, ยุบเลิก, สลายตัว" },
+    { id: 537, numInPage: 39, cat: "page_11", catName: "หน้า 11", en: "Dynamic", pos: "adj./n.", th: "มีพลัง, เปลี่ยนแปลงอยู่เสมอ / พลวัต" },
+    { id: 538, numInPage: 40, cat: "page_11", catName: "หน้า 11", en: "Equivocal", pos: "adj.", th: "กำกวม, มีความหมายได้หลายอย่าง" },
+    { id: 539, numInPage: 41, cat: "page_11", catName: "หน้า 11", en: "Vague", pos: "adj.", th: "คลุมเครือ, ไม่ชัดเจน" },
+    { id: 540, numInPage: 42, cat: "page_11", catName: "หน้า 11", en: "Ambiguous", pos: "adj.", th: "กำกวม, ตีความได้หลายแบบ" },
+    { id: 541, numInPage: 43, cat: "page_11", catName: "หน้า 11", en: "Ductility", pos: "n.", th: "ความเหนียว, ความสามารถในการดึงยืดเป็นเส้น" },
+    { id: 542, numInPage: 44, cat: "page_11", catName: "หน้า 11", en: "Courteous", pos: "adj.", th: "สุภาพ, มีมารยาท, อ่อนน้อม" },
+    { id: 543, numInPage: 45, cat: "page_11", catName: "หน้า 11", en: "Amiable", pos: "adj.", th: "เป็นมิตร, น่าคบหา, อัธยาศัยดี" },
+    { id: 544, numInPage: 1, cat: "page_12", catName: "หน้า 12", en: "Hypocrisy", pos: "n.", th: "ความหน้าซื่อใจคด, การเสแสร้ง" },
+    { id: 545, numInPage: 2, cat: "page_12", catName: "หน้า 12", en: "Pretentious", pos: "adj.", th: "โอ้อวด, วางท่า, พยายามทำให้ดูสำคัญเกินจริง" },
+    { id: 546, numInPage: 3, cat: "page_12", catName: "หน้า 12", en: "Shun", pos: "v.", th: "หลีกเลี่ยง, เมินหน้า, ไม่คบค้าสมาคม" },
+    { id: 547, numInPage: 4, cat: "page_12", catName: "หน้า 12", en: "Outlast", pos: "v.", th: "ทนทานกว่า, อยู่ได้นานกว่า" },
+    { id: 548, numInPage: 5, cat: "page_12", catName: "หน้า 12", en: "Commonplace", pos: "adj./n.", th: "ธรรมดาสามัญ, พบเห็นได้ทั่วไป / สิ่งธรรมดา" },
+    { id: 549, numInPage: 6, cat: "page_12", catName: "หน้า 12", en: "Communicable", pos: "adj.", th: "ติดต่อกันได้ (โรค), สามารถสื่อสารได้" },
+    { id: 550, numInPage: 7, cat: "page_12", catName: "หน้า 12", en: "Lucid", pos: "adj.", th: "ชัดเจน, เข้าใจง่าย, แจ่มแจ้ง" },
+    { id: 551, numInPage: 8, cat: "page_12", catName: "หน้า 12", en: "Clear", pos: "adj./v.", th: "ชัดเจน, กระจ่าง / ทำให้ชัดเจน" },
+    { id: 552, numInPage: 9, cat: "page_12", catName: "หน้า 12", en: "Acupuncture", pos: "n.", th: "การฝังเข็ม" },
+    { id: 553, numInPage: 10, cat: "page_12", catName: "หน้า 12", en: "Futile", pos: "adj.", th: "ไร้ประโยชน์, ไม่เกิดผล, สูญเปล่า" },
+    { id: 554, numInPage: 11, cat: "page_12", catName: "หน้า 12", en: "Hotly", pos: "adv.", th: "อย่างดุเดือด, อย่างรุนแรง" },
+    { id: 555, numInPage: 12, cat: "page_12", catName: "หน้า 12", en: "Vehemently", pos: "adv.", th: "อย่างรุนแรง, อย่างหนักแน่นและดุดัน" },
+    { id: 556, numInPage: 13, cat: "page_12", catName: "หน้า 12", en: "Blatantly", pos: "adv.", th: "อย่างโจ่งแจ้ง, อย่างไม่ละอาย" },
+    { id: 557, numInPage: 14, cat: "page_12", catName: "หน้า 12", en: "Tantalize", pos: "v.", th: "ยั่วยวน, ล่อใจด้วยสิ่งที่ต้องการแต่เข้าถึงได้ยาก" },
+    { id: 558, numInPage: 15, cat: "page_12", catName: "หน้า 12", en: "Precision", pos: "n.", th: "ความแม่นยำ, ความเที่ยงตรง" },
+    { id: 559, numInPage: 16, cat: "page_12", catName: "หน้า 12", en: "Exactness", pos: "n.", th: "ความถูกต้องแม่นยำ, ความเที่ยงตรง" },
+    { id: 560, numInPage: 17, cat: "page_12", catName: "หน้า 12", en: "Enmity", pos: "n.", th: "ความเกลียดชัง, ความเป็นศัตรู" },
+    { id: 561, numInPage: 18, cat: "page_12", catName: "หน้า 12", en: "Subside", pos: "v.", th: "สงบลง, ลดระดับลง, บรรเทาลง" },
+    { id: 562, numInPage: 19, cat: "page_12", catName: "หน้า 12", en: "Inundated", pos: "adj./v.", th: "ถูกน้ำท่วม, ถูกถาโถมด้วยสิ่งต่าง ๆ" },
+    { id: 563, numInPage: 20, cat: "page_12", catName: "หน้า 12", en: "Indispensable", pos: "adj.", th: "จำเป็นอย่างยิ่ง, ขาดไม่ได้" },
+    { id: 564, numInPage: 21, cat: "page_12", catName: "หน้า 12", en: "Necessary", pos: "adj.", th: "จำเป็น" },
+    { id: 565, numInPage: 22, cat: "page_12", catName: "หน้า 12", en: "Important", pos: "adj.", th: "สำคัญ" },
+    { id: 566, numInPage: 23, cat: "page_12", catName: "หน้า 12", en: "Crucial", pos: "adj.", th: "สำคัญอย่างยิ่ง, ชี้ขาด" },
+    { id: 567, numInPage: 24, cat: "page_12", catName: "หน้า 12", en: "Paramount", pos: "adj.", th: "สำคัญสูงสุด, เหนือสิ่งอื่นใด" },
+    { id: 568, numInPage: 25, cat: "page_12", catName: "หน้า 12", en: "Integral", pos: "adj.", th: "เป็นส่วนสำคัญที่ขาดไม่ได้, ครบถ้วน" },
+    { id: 569, numInPage: 26, cat: "page_12", catName: "หน้า 12", en: "Noteworthy", pos: "adj.", th: "น่าสังเกต, น่ากล่าวถึง, โดดเด่น" },
+    { id: 570, numInPage: 27, cat: "page_12", catName: "หน้า 12", en: "Conspicuous", pos: "adj.", th: "เห็นได้ชัด, สะดุดตา" },
+    { id: 571, numInPage: 28, cat: "page_12", catName: "หน้า 12", en: "Evident", pos: "adj.", th: "ชัดเจน, เห็นได้อย่างชัดแจ้ง" },
+    { id: 572, numInPage: 29, cat: "page_12", catName: "หน้า 12", en: "Prominent", pos: "adj.", th: "โดดเด่น, มีชื่อเสียง, สำคัญ" },
+    { id: 573, numInPage: 30, cat: "page_12", catName: "หน้า 12", en: "Wrath", pos: "n.", th: "ความโกรธแค้นอย่างรุนแรง" },
+    { id: 574, numInPage: 31, cat: "page_12", catName: "หน้า 12", en: "Apt", pos: "adj.", th: "เหมาะสม, มีแนวโน้มที่จะ, ฉลาดในการเรียนรู้" },
+    { id: 575, numInPage: 32, cat: "page_12", catName: "หน้า 12", en: "Predominant", pos: "adj.", th: "เด่นกว่า, มีอิทธิพลมากที่สุด, เป็นส่วนใหญ่" },
+    { id: 576, numInPage: 33, cat: "page_12", catName: "หน้า 12", en: "Dispense", pos: "v.", th: "แจกจ่าย, จ่ายยา, จัดสรร" },
+    { id: 577, numInPage: 34, cat: "page_12", catName: "หน้า 12", en: "Clumsily", pos: "adv.", th: "อย่างงุ่มง่าม, อย่างไม่คล่องแคล่ว" },
+    { id: 578, numInPage: 1, cat: "page_13", catName: "หน้า 13", en: "Distinct", pos: "adj.", th: "แตกต่างอย่างชัดเจน, เด่นชัด, แยกออกจากกันได้" },
+    { id: 579, numInPage: 2, cat: "page_13", catName: "หน้า 13", en: "Distinguishing", pos: "adj.", th: "ที่ใช้แยกแยะ, ที่เป็นลักษณะเฉพาะ" },
+    { id: 580, numInPage: 3, cat: "page_13", catName: "หน้า 13", en: "Painstakingly", pos: "adv.", th: "อย่างละเอียดลออ, ด้วยความพยายามและความเอาใจใส่อย่างมาก" },
+    { id: 581, numInPage: 4, cat: "page_13", catName: "หน้า 13", en: "Surmount", pos: "v.", th: "เอาชนะ, ก้าวข้ามอุปสรรค" },
+    { id: 582, numInPage: 5, cat: "page_13", catName: "หน้า 13", en: "Overcome", pos: "v.", th: "เอาชนะ, ผ่านพ้นปัญหา" },
+    { id: 583, numInPage: 6, cat: "page_13", catName: "หน้า 13", en: "Surmise", pos: "v./n.", th: "คาดเดา, สันนิษฐาน / การคาดเดา" },
+    { id: 584, numInPage: 7, cat: "page_13", catName: "หน้า 13", en: "Impediment to", pos: "n.", th: "อุปสรรคต่อ..., สิ่งที่ขัดขวาง..." },
+    { id: 585, numInPage: 8, cat: "page_13", catName: "หน้า 13", en: "Obstacle to", pos: "n.", th: "อุปสรรคต่อ..." },
+    { id: 586, numInPage: 9, cat: "page_13", catName: "หน้า 13", en: "Transportable", pos: "adj.", th: "สามารถขนส่งหรือเคลื่อนย้ายได้" },
+    { id: 587, numInPage: 10, cat: "page_13", catName: "หน้า 13", en: "Moveable", pos: "adj.", th: "เคลื่อนย้ายได้" },
+    { id: 588, numInPage: 11, cat: "page_13", catName: "หน้า 13", en: "Dependable", pos: "adj.", th: "เชื่อถือได้, พึ่งพาได้" },
+    { id: 589, numInPage: 12, cat: "page_13", catName: "หน้า 13", en: "Vexing", pos: "adj.", th: "น่ารำคาญ, ทำให้หงุดหงิด" },
+    { id: 590, numInPage: 13, cat: "page_13", catName: "หน้า 13", en: "Enduring", pos: "adj.", th: "ยั่งยืน, ทนทาน, ยืนยาว" },
+    { id: 591, numInPage: 14, cat: "page_13", catName: "หน้า 13", en: "Agony", pos: "n.", th: "ความเจ็บปวดอย่างแสนสาหัส, ความทุกข์ทรมาน" },
+    { id: 592, numInPage: 15, cat: "page_13", catName: "หน้า 13", en: "Disruptive", pos: "adj.", th: "ที่ก่อให้เกิดความวุ่นวาย, ที่รบกวนระบบเดิม" },
+    { id: 593, numInPage: 16, cat: "page_13", catName: "หน้า 13", en: "Comical", pos: "adj.", th: "ตลกขบขัน, น่าขำ" },
+    { id: 594, numInPage: 17, cat: "page_13", catName: "หน้า 13", en: "Genesis", pos: "n.", th: "จุดกำเนิด, ต้นกำเนิด" },
+    { id: 595, numInPage: 18, cat: "page_13", catName: "หน้า 13", en: "Origin", pos: "n.", th: "ต้นกำเนิด, จุดเริ่มต้น" },
+    { id: 596, numInPage: 19, cat: "page_13", catName: "หน้า 13", en: "Discord", pos: "n.", th: "ความไม่ลงรอยกัน, ความขัดแย้ง, ความไม่สามัคคี" },
+    { id: 597, numInPage: 20, cat: "page_13", catName: "หน้า 13", en: "Disparaging", pos: "adj.", th: "ดูหมิ่น, กล่าวในเชิงเหยียดหยาม" },
+    { id: 598, numInPage: 21, cat: "page_13", catName: "หน้า 13", en: "Authoritative", pos: "adj.", th: "มีอำนาจ, น่าเชื่อถือ, มีความเชี่ยวชาญ" },
+    { id: 599, numInPage: 22, cat: "page_13", catName: "หน้า 13", en: "Infraction", pos: "n.", th: "การฝ่าฝืนกฎ, การละเมิดข้อบังคับ" },
+    { id: 600, numInPage: 23, cat: "page_13", catName: "หน้า 13", en: "Sordid", pos: "adj.", th: "ต่ำทราม, สกปรก, น่ารังเกียจ" },
+    { id: 601, numInPage: 24, cat: "page_13", catName: "หน้า 13", en: "Concede", pos: "v.", th: "ยอมรับ, ยอมจำนน, ยอมรับว่าฝ่ายตรงข้ามถูก" },
+    { id: 602, numInPage: 25, cat: "page_13", catName: "หน้า 13", en: "Admit", pos: "v.", th: "ยอมรับ, สารภาพ, อนุญาตให้เข้า" },
+    { id: 603, numInPage: 26, cat: "page_13", catName: "หน้า 13", en: "Pleasing", pos: "adj.", th: "น่าพึงพอใจ, ทำให้รู้สึกดี" },
+    { id: 604, numInPage: 27, cat: "page_13", catName: "หน้า 13", en: "Excretion", pos: "n.", th: "การขับถ่ายของเสียออกจากร่างกาย" },
+    { id: 605, numInPage: 28, cat: "page_13", catName: "หน้า 13", en: "Elimination", pos: "n.", th: "การกำจัด, การขจัดออก, การขับออก" },
+    { id: 606, numInPage: 29, cat: "page_13", catName: "หน้า 13", en: "Uncustomary", pos: "adj.", th: "ไม่เป็นไปตามธรรมเนียม, ไม่ปกติ" },
+    { id: 607, numInPage: 1, cat: "page_14", catName: "หน้า 14", en: "Unrefined", pos: "adj.", th: "ไม่ผ่านการกลั่น, ไม่บริสุทธิ์, หยาบกระด้าง" },
+    { id: 608, numInPage: 2, cat: "page_14", catName: "หน้า 14", en: "Stamina", pos: "n.", th: "ความแข็งแกร่ง, ความอึด, ความอดทน" },
+    { id: 609, numInPage: 3, cat: "page_14", catName: "หน้า 14", en: "Assiduous", pos: "adj.", th: "ขยันขันแข็ง, เอาใจใส่อย่างสม่ำเสมอ" },
+    { id: 610, numInPage: 4, cat: "page_14", catName: "หน้า 14", en: "Perceptive", pos: "adj.", th: "ช่างสังเกต, มีความสามารถในการรับรู้และเข้าใจได้รวดเร็ว" },
+    { id: 611, numInPage: 5, cat: "page_14", catName: "หน้า 14", en: "Adversely", pos: "adv.", th: "ในทางลบ, อย่างเป็นผลเสีย" },
+    { id: 612, numInPage: 6, cat: "page_14", catName: "หน้า 14", en: "Scrupulously", pos: "adv.", th: "อย่างละเอียดรอบคอบ, อย่างเคร่งครัดในความถูกต้อง" },
+    { id: 613, numInPage: 7, cat: "page_14", catName: "หน้า 14", en: "Meticulously", pos: "adv.", th: "อย่างพิถีพิถัน, อย่างละเอียดถี่ถ้วน" },
+    { id: 614, numInPage: 8, cat: "page_14", catName: "หน้า 14", en: "Disseminate", pos: "v.", th: "เผยแพร่, กระจายข้อมูลหรือข่าวสาร" },
+    { id: 615, numInPage: 9, cat: "page_14", catName: "หน้า 14", en: "Computation", pos: "n.", th: "การคำนวณ" },
+    { id: 616, numInPage: 10, cat: "page_14", catName: "หน้า 14", en: "Sanction", pos: "n./v.", th: "การอนุมัติ, การลงโทษ, การคว่ำบาตร / อนุมัติหรือคว่ำบาตร" },
+    { id: 617, numInPage: 11, cat: "page_14", catName: "หน้า 14", en: "Verbally", pos: "adv.", th: "ด้วยคำพูด, โดยใช้วาจา" },
+    { id: 618, numInPage: 12, cat: "page_14", catName: "หน้า 14", en: "Orally", pos: "adv.", th: "ด้วยวาจา, โดยการพูด" },
+    { id: 619, numInPage: 13, cat: "page_14", catName: "หน้า 14", en: "Verbosely", pos: "adv.", th: "อย่างใช้คำฟุ่มเฟือย, อย่างยืดยาวเกินจำเป็น" },
+    { id: 620, numInPage: 14, cat: "page_14", catName: "หน้า 14", en: "Distinctive", pos: "adj.", th: "มีลักษณะเฉพาะ, โดดเด่น, เป็นเอกลักษณ์" },
+    { id: 621, numInPage: 15, cat: "page_14", catName: "หน้า 14", en: "Unobstructed", pos: "adj.", th: "ไม่มีสิ่งกีดขวาง, โล่ง, เปิดโล่ง" },
+    { id: 622, numInPage: 16, cat: "page_14", catName: "หน้า 14", en: "Matchless", pos: "adj.", th: "ไม่มีใครเทียบได้, เป็นเลิศ" },
+    { id: 623, numInPage: 17, cat: "page_14", catName: "หน้า 14", en: "Sensational", pos: "adj.", th: "น่าตื่นเต้น, เร้าใจ, สร้างความฮือฮา" },
+    { id: 624, numInPage: 18, cat: "page_14", catName: "หน้า 14", en: "Proprietary", pos: "adj.", th: "เป็นกรรมสิทธิ์, เป็นของเจ้าของเฉพาะราย" },
+    { id: 625, numInPage: 19, cat: "page_14", catName: "หน้า 14", en: "Recount", pos: "v.", th: "เล่าเหตุการณ์, บรรยายเรื่องราว, เล่าย้อนความ" },
+    { id: 626, numInPage: 20, cat: "page_14", catName: "หน้า 14", en: "Dilapidated", pos: "adj.", th: "ทรุดโทรม, ผุพัง, อยู่ในสภาพเสื่อมโทรม" },
+    { id: 627, numInPage: 21, cat: "page_14", catName: "หน้า 14", en: "Perseverance", pos: "n.", th: "ความพากเพียร, ความมุ่งมั่นไม่ย่อท้อ" },
+    { id: 628, numInPage: 22, cat: "page_14", catName: "หน้า 14", en: "Advent", pos: "n.", th: "การมาถึง, การเริ่มต้นของสิ่งใหม่" },
+    { id: 629, numInPage: 23, cat: "page_14", catName: "หน้า 14", en: "Luster", pos: "n.", th: "ความแวววาว, ความเงางาม, ความรุ่งโรจน์" },
+    { id: 630, numInPage: 24, cat: "page_14", catName: "หน้า 14", en: "Sparse", pos: "adj.", th: "เบาบาง, กระจัดกระจาย, มีอยู่น้อย" },
+    { id: 631, numInPage: 25, cat: "page_14", catName: "หน้า 14", en: "Make ends meet", pos: "idiom", th: "หาเงินให้เพียงพอกับค่าใช้จ่าย, หาเช้ากินค่ำ" },
+    { id: 632, numInPage: 26, cat: "page_14", catName: "หน้า 14", en: "Thunderous", pos: "adj.", th: "ดังกึกก้องเหมือนเสียงฟ้าร้อง" },
+    { id: 633, numInPage: 27, cat: "page_14", catName: "หน้า 14", en: "Very loud", pos: "phrase", th: "ดังมาก, เสียงดังมาก" },
+    { id: 634, numInPage: 28, cat: "page_14", catName: "หน้า 14", en: "Translucent", pos: "adj.", th: "โปร่งแสง, ยอมให้แสงผ่านแต่ไม่สามารถมองเห็นได้ชัดเจน" },
+    { id: 635, numInPage: 1, cat: "page_15", catName: "หน้า 15", en: "Disastrous", pos: "adj.", th: "เลวร้ายอย่างยิ่ง, ก่อให้เกิดหายนะ" },
+    { id: 636, numInPage: 2, cat: "page_15", catName: "หน้า 15", en: "Snatcher", pos: "n.", th: "ผู้ฉกชิง, คนวิ่งราวทรัพย์" },
+    { id: 637, numInPage: 3, cat: "page_15", catName: "หน้า 15", en: "Resentment", pos: "n.", th: "ความขุ่นเคืองใจ, ความไม่พอใจที่สะสมอยู่" },
+    { id: 638, numInPage: 4, cat: "page_15", catName: "หน้า 15", en: "Be specified", pos: "phrase", th: "ถูกระบุไว้อย่างชัดเจน, ถูกกำหนดไว้" },
+    { id: 639, numInPage: 5, cat: "page_15", catName: "หน้า 15", en: "Inscription", pos: "n.", th: "ข้อความจารึก, ข้อความที่สลักไว้" },
+    { id: 640, numInPage: 6, cat: "page_15", catName: "หน้า 15", en: "Multinational", pos: "adj./n.", th: "ข้ามชาติ, มีหลายประเทศเกี่ยวข้อง / บริษัทข้ามชาติ" },
+    { id: 641, numInPage: 1, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Tint", pos: "n./v.", th: "สีอ่อน, เฉดสี / แต้มสี, ย้อมสี" },
+    { id: 642, numInPage: 2, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Blackout", pos: "n.", th: "ไฟฟ้าดับ, การหมดสติชั่วคราว, การปิดกั้นข้อมูลข่าวสาร" },
+    { id: 643, numInPage: 3, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Deflection", pos: "n.", th: "การเบี่ยงเบนทิศทาง, การหักเห, การเบี่ยงเบนความสนใจ" },
+    { id: 644, numInPage: 4, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Decomposition", pos: "n.", th: "การย่อยสลาย, การเน่าเปื่อย, การแตกองค์ประกอบ" },
+    { id: 645, numInPage: 5, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Decontamination", pos: "n.", th: "การกำจัดสิ่งปนเปื้อน, การทำให้ปราศจากสารปนเปื้อน" },
+    { id: 646, numInPage: 6, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Dehydration", pos: "n.", th: "ภาวะขาดน้ำ" },
+    { id: 647, numInPage: 7, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Diverged", pos: "v.", th: "แยกออกจากกัน, แตกต่างออกไป, เบี่ยงเบน" },
+    { id: 648, numInPage: 8, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Diverted", pos: "v./adj.", th: "เบี่ยงเบนเส้นทาง, เปลี่ยนทิศทาง, หันเหความสนใจ" },
+    { id: 649, numInPage: 9, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Divulged", pos: "v.", th: "เปิดเผยข้อมูลหรือความลับ" },
+    { id: 650, numInPage: 10, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Devastating", pos: "adj.", th: "สร้างความเสียหายอย่างรุนแรง, ทำลายล้าง" },
+    { id: 651, numInPage: 11, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Cordial", pos: "adj.", th: "เป็นมิตร, อบอุ่น, จริงใจ" },
+    { id: 652, numInPage: 12, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Strain", pos: "n./v.", th: "ความตึงเครียด, ความกดดัน, ความพยายาม / ทำให้ตึงเครียด" },
+    { id: 653, numInPage: 13, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Confounded", pos: "adj./v.", th: "สับสน, งุนงง / ทำให้สับสน" },
+    { id: 654, numInPage: 14, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Frivolous", pos: "adj.", th: "ไร้สาระ, ไม่จริงจัง, ไม่สำคัญ" },
+    { id: 655, numInPage: 15, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Denunciation", pos: "n.", th: "การประณาม, การกล่าวโทษอย่างรุนแรง" },
+    { id: 656, numInPage: 16, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Deportment", pos: "n.", th: "ความประพฤติ, กิริยามารยาท" },
+    { id: 657, numInPage: 17, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Impediment", pos: "n.", th: "อุปสรรค, สิ่งกีดขวาง" },
+    { id: 658, numInPage: 18, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Revitalize", pos: "v.", th: "ฟื้นฟูให้กลับมามีชีวิตชีวา, ทำให้กลับมาแข็งแรง" },
+    { id: 659, numInPage: 19, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Reinstate", pos: "v.", th: "คืนตำแหน่ง, นำกลับมาใช้ใหม่, ฟื้นฟูสถานะเดิม" },
+    { id: 660, numInPage: 20, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Attraction", pos: "n.", th: "แรงดึงดูด, สถานที่ท่องเที่ยว, สิ่งที่น่าสนใจ" },
+    { id: 661, numInPage: 21, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Uncovered", pos: "adj.", th: "ถูกเปิดเผย, ไม่มีสิ่งปกคลุม" },
+    { id: 662, numInPage: 22, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Warily", pos: "adv.", th: "อย่างระมัดระวัง, อย่างหวาดระแวง" },
+    { id: 663, numInPage: 23, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Sloppily", pos: "adv.", th: "อย่างสะเพร่า, อย่างไม่เรียบร้อย" },
+    { id: 664, numInPage: 24, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Reckless", pos: "adj.", th: "ประมาทเลินเล่อ, บ้าบิ่น, ไม่คำนึงถึงผลที่ตามมา" },
+    { id: 665, numInPage: 25, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Negligent", pos: "adj.", th: "ประมาทเลินเล่อ, ละเลยหน้าที่" },
+    { id: 666, numInPage: 26, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Installment", pos: "n.", th: "งวดการชำระเงิน, การผ่อนชำระ" },
+    { id: 667, numInPage: 27, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Trivial", pos: "adj.", th: "เล็กน้อย, ไม่สำคัญ, ไม่เป็นสาระสำคัญ" },
+    { id: 668, numInPage: 28, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Tint", pos: "n./v.", th: "สีอ่อน, เฉดสี / แต้มสี, ย้อมสี" },
+    { id: 669, numInPage: 29, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Blackout", pos: "n.", th: "ไฟฟ้าดับ, การหมดสติชั่วคราว, การปิดกั้นข้อมูลข่าวสาร" },
+    { id: 670, numInPage: 30, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Deflection", pos: "n.", th: "การเบี่ยงเบนทิศทาง, การหักเห, การเบี่ยงเบนความสนใจ" },
+    { id: 671, numInPage: 31, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Decomposition", pos: "n.", th: "การย่อยสลาย, การเน่าเปื่อย, การแตกองค์ประกอบ" },
+    { id: 672, numInPage: 32, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Decontamination", pos: "n.", th: "การกำจัดสิ่งปนเปื้อน, การทำให้ปราศจากสารปนเปื้อน" },
+    { id: 673, numInPage: 33, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Dehydration", pos: "n.", th: "ภาวะขาดน้ำ" },
+    { id: 674, numInPage: 34, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Diverged", pos: "v.", th: "แยกออกจากกัน, แตกต่างออกไป, เบี่ยงเบน" },
+    { id: 675, numInPage: 35, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Diverted", pos: "v./adj.", th: "เบี่ยงเบนเส้นทาง, เปลี่ยนทิศทาง, หันเหความสนใจ" },
+    { id: 676, numInPage: 36, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Divulged", pos: "v.", th: "เปิดเผยข้อมูลหรือความลับ" },
+    { id: 677, numInPage: 37, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Devastating", pos: "adj.", th: "สร้างความเสียหายอย่างรุนแรง, ทำลายล้าง" },
+    { id: 678, numInPage: 38, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Cordial", pos: "adj.", th: "เป็นมิตร, อบอุ่น, จริงใจ" },
+    { id: 679, numInPage: 39, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Strain", pos: "n./v.", th: "ความตึงเครียด, ความกดดัน, ความพยายาม / ทำให้ตึงเครียด" },
+    { id: 680, numInPage: 40, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Confounded", pos: "adj./v.", th: "สับสน, งุนงง / ทำให้สับสน" },
+    { id: 681, numInPage: 41, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Frivolous", pos: "adj.", th: "ไร้สาระ, ไม่จริงจัง, ไม่สำคัญ" },
+    { id: 682, numInPage: 42, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Denunciation", pos: "n.", th: "การประณาม, การกล่าวโทษอย่างรุนแรง" },
+    { id: 683, numInPage: 43, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Deportment", pos: "n.", th: "ความประพฤติ, กิริยามารยาท" },
+    { id: 684, numInPage: 44, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Impediment", pos: "n.", th: "อุปสรรค, สิ่งกีดขวาง" },
+    { id: 685, numInPage: 45, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Revitalize", pos: "v.", th: "ฟื้นฟูให้กลับมามีชีวิตชีวา, ทำให้กลับมาแข็งแรง" },
+    { id: 686, numInPage: 46, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Reinstate", pos: "v.", th: "คืนตำแหน่ง, นำกลับมาใช้ใหม่, ฟื้นฟูสถานะเดิม" },
+    { id: 687, numInPage: 47, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Attraction", pos: "n.", th: "แรงดึงดูด, สถานที่ท่องเที่ยว, สิ่งที่น่าสนใจ" },
+    { id: 688, numInPage: 48, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Uncovered", pos: "adj.", th: "ถูกเปิดเผย, ไม่มีสิ่งปกคลุม" },
+    { id: 689, numInPage: 49, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Warily", pos: "adv.", th: "อย่างระมัดระวัง, อย่างหวาดระแวง" },
+    { id: 690, numInPage: 50, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Sloppily", pos: "adv.", th: "อย่างสะเพร่า, อย่างไม่เรียบร้อย" },
+    { id: 691, numInPage: 51, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Reckless", pos: "adj.", th: "ประมาทเลินเล่อ, บ้าบิ่น, ไม่คำนึงถึงผลที่ตามมา" },
+    { id: 692, numInPage: 52, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Negligent", pos: "adj.", th: "ประมาทเลินเล่อ, ละเลยหน้าที่" },
+    { id: 693, numInPage: 53, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Installment", pos: "n.", th: "งวดการชำระเงิน, การผ่อนชำระ" },
+    { id: 694, numInPage: 54, cat: "extra_set", catName: "ชุดเพิ่มเติม (ข้อ 1–54)", en: "Trivial", pos: "adj.", th: "เล็กน้อย, ไม่สำคัญ, ไม่เป็นสาระสำคัญ" }
+  ];
+
+  document.getElementById("totalSubtitle").textContent = `รวมทั้งหมด ${allCards.length} คำ (ปัดขวา = รู้ / ปัดซ้าย = ทวน)`;
+
+  let deck = [];
+  let currentIndex = 0;
+  let knownList = [];
+  let unknownList = [];
+  let isReviewMode = false;
+  let isAnimating = false;
+
+  const flashcard = document.getElementById("flashcard");
+  const swipeWrapper = document.getElementById("swipeWrapper");
+  const stampKnown = document.getElementById("stampKnown");
+  const stampUnknown = document.getElementById("stampUnknown");
+  const posPill = document.getElementById("posPill");
+  const idiomText = document.getElementById("idiomText");
+  const meaningLabel = document.getElementById("meaningLabel");
+  const meaningText = document.getElementById("meaningText");
+  const cardCatFront = document.getElementById("cardCatFront");
+  const cardCatBack = document.getElementById("cardCatBack");
+  const cardNumFront = document.getElementById("cardNumFront");
+  const cardNumBack = document.getElementById("cardNumBack");
+  const counterText = document.getElementById("counterText");
+  const progressFill = document.getElementById("progressFill");
+  const modeBadge = document.getElementById("modeBadge");
+  const studyArea = document.getElementById("studyArea");
+  const summaryArea = document.getElementById("summaryArea");
+
+  function formatBadgeNum(item) {
+    return `ข้อ ${item.numInPage} (#${item.id})`;
+  }
+
+  function initDeck(cards, review = false) {
+    deck = [...cards];
+    currentIndex = 0;
+    knownList = [];
+    unknownList = [];
+    isReviewMode = review;
+    isAnimating = false;
+
+    studyArea.style.display = "block";
+    summaryArea.style.display = "none";
+    modeBadge.innerHTML = isReviewMode ? '<span class="badge-review">โหมดทวนคำที่ปัดซ้าย</span>' : '';
+
+    renderCard(true);
+  }
+
+  function changeCategory() {
+    const selected = document.getElementById("categorySelect").value;
+    const filtered = selected === "all"
+      ? allCards
+      : allCards.filter(item => item.cat === selected);
+    initDeck(filtered, false);
+  }
+
+  function shuffleDeck() {
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    currentIndex = 0;
+    knownList = [];
+    unknownList = [];
+    studyArea.style.display = "block";
+    summaryArea.style.display = "none";
+    renderCard(true);
+  }
+
+  function resetCardPosition() {
+    swipeWrapper.classList.add("dragging");
+    swipeWrapper.style.transform = "translateX(0px) rotate(0deg)";
+    swipeWrapper.style.opacity = "1";
+    stampKnown.style.opacity = "0";
+    stampUnknown.style.opacity = "0";
+    void swipeWrapper.offsetWidth;
+    swipeWrapper.classList.remove("dragging");
+  }
+
+  function renderCard(instant = false) {
+    flashcard.classList.remove("is-flipped");
+    resetCardPosition();
+    const item = deck[currentIndex];
+
+    const updateContent = () => {
+      posPill.textContent = item.pos;
+      idiomText.textContent = item.en;
+      meaningLabel.textContent = `ความหมาย (${item.pos})`;
+      meaningText.textContent = item.th;
+      cardCatFront.textContent = item.catName;
+      cardCatBack.textContent = item.catName;
+      cardNumFront.textContent = formatBadgeNum(item);
+      cardNumBack.textContent = formatBadgeNum(item);
+    };
+
+    if (instant) {
+      updateContent();
+    } else {
+      setTimeout(updateContent, 60);
+    }
+
+    counterText.textContent = `การ์ดที่ ${currentIndex + 1} / ${deck.length}`;
+    const percent = (currentIndex / deck.length) * 100;
+    progressFill.style.width = `${percent}%`;
+  }
+
+  function flipCard() {
+    if (isAnimating) return;
+    flashcard.classList.toggle("is-flipped");
+  }
+
+  function triggerSwipe(direction) {
+    if (isAnimating) return;
+    isAnimating = true;
+
+    const isRight = direction === "right";
+    const flyX = isRight ? window.innerWidth * 1.1 : -window.innerWidth * 1.1;
+    const rotateDeg = isRight ? 18 : -18;
+
+    stampKnown.style.opacity = isRight ? "1" : "0";
+    stampUnknown.style.opacity = isRight ? "0" : "1";
+
+    swipeWrapper.classList.remove("dragging");
+    swipeWrapper.style.transform = `translateX(${flyX}px) rotate(${rotateDeg}deg)`;
+    swipeWrapper.style.opacity = "0";
+
+    setTimeout(() => {
+      const currentCard = deck[currentIndex];
+      if (isRight) {
+        knownList.push(currentCard);
+      } else {
+        unknownList.push(currentCard);
+      }
+
+      currentIndex++;
+      isAnimating = false;
+      if (currentIndex < deck.length) {
+        renderCard(true);
+      } else {
+        showSummary();
+      }
+    }, 260);
+  }
+
+  // Touch & Mouse Swipe Gesture Handling
+  let startX = 0;
+  let startY = 0;
+  let currentX = 0;
+  let isDragging = false;
+  let hasMoved = false;
+
+  const scene = document.getElementById("cardScene");
+
+  function onPointerDown(e) {
+    if (isAnimating) return;
+    const point = e.touches ? e.touches[0] : e;
+    startX = point.clientX;
+    startY = point.clientY;
+    currentX = 0;
+    isDragging = true;
+    hasMoved = false;
+    swipeWrapper.classList.add("dragging");
+  }
+
+  function onPointerMove(e) {
+    if (!isDragging || isAnimating) return;
+    const point = e.touches ? e.touches[0] : e;
+    const dx = point.clientX - startX;
+    const dy = point.clientY - startY;
+
+    if (Math.abs(dx) > 8 || Math.abs(dy) > 8) {
+      hasMoved = true;
+    }
+
+    if (Math.abs(dx) > Math.abs(dy)) {
+      if (e.cancelable) e.preventDefault();
+      currentX = dx;
+      const rotate = dx * 0.05;
+      swipeWrapper.style.transform = `translateX(${dx}px) rotate(${rotate}deg)`;
+
+      const threshold = 95;
+      if (dx > 15) {
+        stampKnown.style.opacity = Math.min(dx / threshold, 1).toFixed(2);
+        stampUnknown.style.opacity = "0";
+      } else if (dx < -15) {
+        stampUnknown.style.opacity = Math.min(Math.abs(dx) / threshold, 1).toFixed(2);
+        stampKnown.style.opacity = "0";
+      } else {
+        stampKnown.style.opacity = "0";
+        stampUnknown.style.opacity = "0";
+      }
+    }
+  }
+
+  function onPointerUp() {
+    if (!isDragging) return;
+    isDragging = false;
+    swipeWrapper.classList.remove("dragging");
+
+    if (!hasMoved) {
+      flipCard();
+      return;
+    }
+
+    const swipeThreshold = 90;
+    if (currentX > swipeThreshold) {
+      triggerSwipe("right");
+    } else if (currentX < -swipeThreshold) {
+      triggerSwipe("left");
+    } else {
+      resetCardPosition();
+    }
+  }
+
+  scene.addEventListener("touchstart", onPointerDown, { passive: true });
+  scene.addEventListener("touchmove", onPointerMove, { passive: false });
+  scene.addEventListener("touchend", onPointerUp);
+
+  scene.addEventListener("mousedown", onPointerDown);
+  window.addEventListener("mousemove", onPointerMove);
+  window.addEventListener("mouseup", onPointerUp);
+
+  // Keyboard shortcuts (Left / Right / Space)
+  window.addEventListener("keydown", (e) => {
+    if (studyArea.style.display === "none") return;
+    if (e.key === "ArrowRight") triggerSwipe("right");
+    else if (e.key === "ArrowLeft") triggerSwipe("left");
+    else if (e.key === " ") { e.preventDefault(); flipCard(); }
+  });
+
+  function showSummary() {
+    progressFill.style.width = "100%";
+    studyArea.style.display = "none";
+    summaryArea.style.display = "block";
+
+    document.getElementById("knownCount").textContent = knownList.length;
+    document.getElementById("unknownCount").textContent = unknownList.length;
+
+    const reviewBtn = document.getElementById("reviewBtn");
+    if (unknownList.length > 0) {
+      reviewBtn.style.display = "flex";
+      reviewBtn.textContent = `🔁 ทวนเฉพาะคำที่ปัดซ้าย (${unknownList.length} คำ)`;
+      document.getElementById("summaryTitle").textContent = "จบรอบนี้แล้ว!";
+      document.getElementById("summaryDesc").textContent = "มาทวนคำศัพท์ที่ปัดซ้ายเก็บไว้กันต่อได้เลย";
+    } else {
+      reviewBtn.style.display = "none";
+      document.getElementById("summaryTitle").textContent = "ยอดเยี่ยม! จำได้ครบทุกคำ 🎉";
+      document.getElementById("summaryDesc").textContent = "คุณปัดขวาจำได้ครบ 100% แล้ว";
+    }
+  }
+
+  function startReview() {
+    if (unknownList.length > 0) {
+      initDeck(unknownList, true);
+    }
+  }
+
+  changeCategory();
+</script>
+</body>
+</html>
